@@ -19,7 +19,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50  bg-white/80 backdrop-blur font-semibold text-amber-900">
+    <header className="sticky top-0 z-50  bg-white/80 backdrop-blur font-semibold text-[#7C5B5E]">
       <div className="container mx-auto flex h-20 items-center justify-between px-4">
         {/* Logo */}
         <Link
@@ -33,17 +33,34 @@ export default function Navbar() {
 
         {/* Desktop Navigation */}
         <nav className="hidden items-center gap-8 md:flex">
-          <Link href="/">Home</Link>
-          <Link href="/shop">Shop</Link>
-          <Link href="/about">About</Link>
-          <Link href="/contact">Contact</Link>
+          <Link className="transition-all hover:-translate-y-[2px]" href="/">
+            Home
+          </Link>
+          <Link
+            className="transition-all hover:-translate-y-[2px]"
+            href="/shop"
+          >
+            Shop
+          </Link>
+          <Link
+            className="transition-all hover:-translate-y-[2px]"
+            href="/about"
+          >
+            About
+          </Link>
+          <Link
+            className="transition-all hover:-translate-y-[2px]"
+            href="/contact"
+          >
+            Contact
+          </Link>
 
           <Sheet>
             <SheetTrigger
               render={
                 <Button
                   variant="ghost"
-                  className="p-5 text-amber-900 hover:text-amber-800"
+                  className="p-5 hover:bg-transparent cursor-pointer hover:scale-109 hover:text-[#7C5B5E]"
                 >
                   <ShoppingCart className="size-6" />
                 </Button>
@@ -82,7 +99,7 @@ export default function Navbar() {
 
       {/* Mobile Dropdown */}
       <div
-        className={`overflow-hidden transition-all duration-300 md:hidden ${
+        className={`overflow-hidden transition-all md:hidden ${
           open ? "max-h-96 border-t" : "max-h-0"
         }`}
       >
