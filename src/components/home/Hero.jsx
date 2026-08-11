@@ -32,15 +32,14 @@ export default function Hero() {
 
   return (
     <section className="relative flex h-full w-full items-center overflow-hidden bg-[#FDFDFD]">
-      {/* --- Mobile Background (100% Width) --- */}
-      <div className="absolute inset-x-0 top-0 z-0 md:hidden">
+      {/* --- Mobile Background (Full Height & Width Cover) --- */}
+      <div className="absolute inset-0 z-0 md:hidden">
         <Image
           src="/clipped-hero-img.png"
           alt="Fresh cookies"
-          width={800}
-          height={800}
+          fill
           priority
-          className="h-auto w-full"
+          className="object-cover object-top"
         />
       </div>
 
