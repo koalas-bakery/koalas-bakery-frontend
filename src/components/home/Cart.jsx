@@ -12,9 +12,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-
-const PACK_SIZES = { cookie: 5, muffin: 4, brownie: 6, cake: 1 };
-const MAX_PACKS = { cookie: 4, muffin: 5, brownie: 4, cake: 3 };
+import { useRouter } from "next/navigation";
 
 export const useCartStore = create((set) => ({
   items: [],
@@ -23,7 +21,7 @@ export const useCartStore = create((set) => ({
       const existing = state.items.find(
         (i) => i.id === product.id && i.size === product.size,
       );
-      const maxAllowed = MAX_PACKS[product.type] || 5;
+      const maxAllowed = product.type === "cake" ? 3 : 20;
 
       if (existing) {
         if (existing.quantity >= maxAllowed) return state;
@@ -43,7 +41,7 @@ export const useCartStore = create((set) => ({
 
   updateQuantity: (id, size, type, action) =>
     set((state) => {
-      const maxAllowed = MAX_PACKS[type] || 5;
+      const maxAllowed = type === "cake" ? 3 : 20;
 
       return {
         items: state.items
@@ -64,6 +62,7 @@ export const useCartStore = create((set) => ({
 
 export default function Cart() {
   const { items, updateQuantity } = useCartStore();
+  const router = useRouter();
 
   const totalPrice = items.reduce((total, item) => {
     return total + item.price * item.quantity;
@@ -74,42 +73,18 @@ export default function Cart() {
     0,
   );
 
-  const getItemDetails = (item) => {
-    if (item.type === "cake") {
-      return item.size ? `${item.size} Cake` : "1lb Cake";
-    }
-
-    const packSize = PACK_SIZES[item.type] || 1;
-    const totalUnits = item.quantity * packSize;
-    const itemLabel =
-      item.type === "cookie"
-        ? "Cookies"
-        : item.type === "muffin"
-          ? "Muffins"
-          : "Brownies";
-
-    return `${item.quantity} ${
-      item.quantity === 1 ? "Pack" : "Packs"
-    } (${totalUnits} ${itemLabel})`;
-  };
-
   return (
     <Sheet>
-      <SheetTrigger asChild>
-        <Button
-          variant="ghost"
-          className="relative cursor-pointer p-5 transition-transform hover:scale-105 hover:bg-transparent hover:text-[#7C5B5E]"
-        >
-          <ShoppingCart className="size-6" />
-          {items.length > 0 && (
-            <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#FF8370] text-[10px] font-bold text-white">
-              {totalCartBadgeCount}
-            </span>
-          )}
-        </Button>
+      <SheetTrigger className="relative inline-flex items-center justify-center rounded-md cursor-pointer p-5 text-sm font-medium transition-transform hover:scale-105 hover:bg-transparent hover:text-[#7C5B5E]">
+        <ShoppingCart className="size-6" />
+        {items.length > 0 && (
+          <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#FF8370] text-[10px] font-bold text-white">
+            {totalCartBadgeCount}
+          </span>
+        )}
       </SheetTrigger>
 
-      <SheetContent className="flex w-[100vw] flex-col overflow-hidden border-l-[3px] border-[#7C5B5E] bg-[#FDFDFD] p-0 sm:max-w-[550px] [&>button]:hidden">
+      <SheetContent className="flex w-screen flex-col overflow-hidden border-l-[3px] border-[#7C5B5E] bg-[#FDFDFD] p-0 sm:max-w-[550px] [&>button]:hidden">
         <SheetClose className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#7C5B5E] bg-[#F8F3EE] text-[#7C5B5E] transition-colors hover:bg-[#DBE4EA]">
           <span className="font-bold">✕</span>
         </SheetClose>
@@ -129,7 +104,6 @@ export default function Cart() {
                 </p>
               </div>
             ) : (
-              // Removed gap-6 here, letting the item paddings handle the math perfectly
               <div className="flex flex-col px-6 pb-6">
                 {items.map((item) => (
                   <div
@@ -145,19 +119,19 @@ export default function Cart() {
                       />
                     </div>
 
-                    {/* Changed to flex-col to handle top/bottom rows */}
                     <div className="flex flex-1 flex-col overflow-hidden py-0.5">
-                      {/* Top Row: Title & Label */}
                       <div>
                         <h4 className="font-display text-base sm:text-lg font-bold leading-tight text-[#7C5B5E] truncate">
                           {item.name}
                         </h4>
-                        <div className="mt-1 inline-block whitespace-nowrap rounded-full bg-[#F2E4E3] px-2.5 py-1 text-[10px] sm:text-[11px] font-bold text-[#7C5B5E]">
-                          {getItemDetails(item)}
-                        </div>
+                        {/* Only renders for items with a size property (Cakes) */}
+                        {item.size && (
+                          <div className="mt-1 inline-block whitespace-nowrap rounded-full bg-[#F2E4E3] px-2.5 py-1 text-[10px] sm:text-[11px] font-bold text-[#7C5B5E]">
+                            {item.size}
+                          </div>
+                        )}
                       </div>
 
-                      {/* Bottom Row: Controls on left, Price on right */}
                       <div className="mt-3 flex items-center justify-between">
                         <div className="flex shrink-0 items-center gap-3 rounded-xl border-2 border-[#DBE4EA] px-2 py-1">
                           <button
@@ -203,9 +177,7 @@ export default function Cart() {
           </div>
 
           {items.length > 0 && (
-            // The wrapper itself doesn't have border or padding left/right
             <div className="shrink-0 bg-[#FDFDFD] pb-6">
-              {/* mx-6 creates the identical left/right spacing to match the list padding above it */}
               <div className="mx-6 border-t-2 border-[#DBE4EA]/50 pt-6">
                 <div className="mb-6 flex items-center justify-between text-2xl font-bold text-[#7C5B5E]">
                   <span>Total</span>
@@ -216,6 +188,7 @@ export default function Cart() {
                 <Button
                   className="flex-1 w-full cursor-pointer rounded-full bg-[#FF7E6B] px-6 py-6 text-lg font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#FF7E6B]"
                   size="lg"
+                  onClick={() => router.push("/checkout")}
                 >
                   Checkout
                 </Button>

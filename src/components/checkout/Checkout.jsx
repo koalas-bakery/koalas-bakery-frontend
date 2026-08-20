@@ -1,16 +1,58 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useCartStore } from "../home/Cart";
 
 export default function CheckoutPage() {
-  const { items } = useCartStore();
+  const router = useRouter();
+  const { items, clearCart } = useCartStore();
 
-  const totalPrice = items.reduce((total, item) => {
-    return total + item.price * item.quantity;
-  }, 0);
+  const [form, setForm] = useState({
+    customerName: "",
+    phone: "",
+    address: "",
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const totalPrice = items.reduce(
+    (acc, item) => acc + item.price * item.quantity,
+    0,
+  );
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (items.length === 0) return;
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...form,
+          items,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || "Checkout failed.");
+
+      clearCart();
+      router.push(`/order-status?id=${data.orderId}`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#FDFDFD] p-6 md:p-12">
@@ -27,7 +69,13 @@ export default function CheckoutPage() {
           Checkout
         </h1>
 
-        <div className="grid gap-8 md:grid-cols-2">
+        {error && (
+          <div className="mb-6 rounded-xl bg-red-100 p-4 font-bold text-red-600">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="grid gap-8 md:grid-cols-2">
           {/* Form Section */}
           <div className="flex flex-col gap-6 rounded-3xl bg-[#F8F3EE] p-6 md:p-8">
             <h2 className="text-xl font-bold text-[#7C5B5E]">
@@ -36,18 +84,29 @@ export default function CheckoutPage() {
 
             <div className="flex flex-col gap-4">
               <input
+                required
                 type="text"
                 placeholder="Full Name"
+                value={form.customerName}
+                onChange={(e) =>
+                  setForm({ ...form, customerName: e.target.value })
+                }
                 className="w-full rounded-xl border-2 border-[#DBE4EA]/50 bg-white px-4 py-3 text-[#7C5B5E] outline-none focus:border-[#FF8370]"
               />
               <input
+                required
                 type="text"
                 placeholder="Phone Number"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 className="w-full rounded-xl border-2 border-[#DBE4EA]/50 bg-white px-4 py-3 text-[#7C5B5E] outline-none focus:border-[#FF8370]"
               />
               <textarea
+                required
                 placeholder="Full Delivery Address"
                 rows="3"
+                value={form.address}
+                onChange={(e) => setForm({ ...form, address: e.target.value })}
                 className="w-full resize-none rounded-xl border-2 border-[#DBE4EA]/50 bg-white px-4 py-3 text-[#7C5B5E] outline-none focus:border-[#FF8370]"
               />
             </div>
@@ -86,14 +145,16 @@ export default function CheckoutPage() {
                 </span>
               </div>
 
-              <Link href="/order-status">
-                <Button className="w-full cursor-pointer rounded-full bg-[#FF7E6B] px-6 py-6 text-lg font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#FF7E6B]">
-                  Confirm Order
-                </Button>
-              </Link>
+              <Button
+                type="submit"
+                disabled={loading || items.length === 0}
+                className="w-full cursor-pointer rounded-full bg-[#FF7E6B] px-6 py-6 text-lg font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#FF7E6B] disabled:opacity-50"
+              >
+                {loading ? "Processing..." : "Confirm Order"}
+              </Button>
             </div>
           </div>
-        </div>
+        </form>
       </div>
     </div>
   );

@@ -10,24 +10,24 @@ import { useCartStore } from "./Cart";
 const menuItems = [
   {
     id: 1,
-    type: "brownie",
+    type: "cake",
     name: "Classic Brownies",
     description:
       "Rich, fudgy brownies generously drizzled with extra premium chocolate syrup. A gooey delight perfect for sweet cravings.",
     price: 1500,
+    size: null,
     baseQuantity: 6,
-    portion: "Pack of 6 pieces",
     image: "/brownies.png",
   },
   {
     id: 2,
-    type: "cookie",
+    type: "cake",
     name: "Chocolate Chip Cookies",
     description:
       "Classic golden-baked cookies loaded with semi-sweet chocolate chips. Crispy on the edges with a perfectly chewy center.",
     price: 500,
+    size: null,
     baseQuantity: 5,
-    portion: "Pack of 5 cookies",
     image: "/chocolate-chip-cookies.png",
   },
   {
@@ -37,8 +37,8 @@ const menuItems = [
     description:
       "Decadent dark chocolate chip cookies baked with a molten, rich chocolate fudge center that melts in your mouth.",
     price: 700,
+    size: null,
     baseQuantity: 5,
-    portion: "Pack of 5 cookies",
     image: "/double-chocolate-cookies.png",
   },
   {
@@ -48,8 +48,8 @@ const menuItems = [
     description:
       "Decadent chocolate cookies stuffed with crushed Oreos for an ultimate crunch.",
     price: 600,
+    size: null,
     baseQuantity: 5,
-    portion: "Pack of 5 cookies",
     image: "/double-chocolate-oreo-cookies.png",
   },
   {
@@ -59,8 +59,8 @@ const menuItems = [
     description:
       "Soft, fluffy vanilla bakery muffins crowned with freshly roasted, crushed pistachios for the perfect crunch.",
     price: 500,
+    size: null,
     baseQuantity: 4,
-    portion: "Pack of 4 muffins",
     image: "/classic-muffins.png",
   },
   {
@@ -70,8 +70,8 @@ const menuItems = [
     description:
       "Double chocolate sponge muffins stuffed with a rich, gooey chocolate ganache center.",
     price: 700,
+    size: null,
     baseQuantity: 4,
-    portion: "Pack of 4 muffins",
     image: "/double-chocolate-muffins.png",
   },
   {
@@ -82,7 +82,7 @@ const menuItems = [
       "A rich, moist cake layered with signature cream and overloaded with Oreo chunks.",
     price: 2000,
     baseQuantity: 1,
-    portion: "1lb Cake",
+    size: "1lb Cake",
     image: "/oreo-delight.png",
   },
   {
@@ -93,7 +93,7 @@ const menuItems = [
       "Our signature cocoa cake, delivering the warmest, richest chocolate experience.",
     price: 2200,
     baseQuantity: 1,
-    portion: "1lb Cake",
+    size: "1lb Cake",
     image: "/cocoa-hug.png",
   },
 ];
@@ -196,15 +196,14 @@ export default function Menu() {
                   <DialogTitle className="font-display text-2xl font-bold text-[#7C5B5E] md:text-3xl">
                     {selectedItem.name}
                   </DialogTitle>
-
                   <p className="mt-4 text-sm font-semibold leading-relaxed text-[#7C5B5E]/80">
                     {selectedItem.description}
                   </p>
-
-                  <div className="mt-4 inline-block self-start px-3 py-1 text-xs font-bold rounded-full bg-[#F2E4E3] text-[#7C5B5E]">
-                    {selectedItem.portion}
-                  </div>
-
+                  {/* {selectedItem.size && (
+                    <div className="mt-4 inline-block self-start px-3 py-1 text-xs font-bold rounded-full bg-[#F2E4E3] text-[#7C5B5E]">
+                      {selectedItem.size}
+                    </div>
+                  )} */}
                   {/* Size selection for Cakes */}
                   {selectedItem.type === "cake" && (
                     <div className="mt-6">
