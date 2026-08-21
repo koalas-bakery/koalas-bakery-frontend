@@ -1,1 +1,4 @@
-cd into the app and do npm run dev
+git clone {HTTPS URL}
+npm i
+cd ./koalas-bakery
+npm run dev
