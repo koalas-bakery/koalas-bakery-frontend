@@ -35,7 +35,7 @@ export default function Hero() {
       {/* --- Mobile Background (Full Height & Width Cover) --- */}
       <div className="absolute inset-0 z-0 md:hidden">
         <Image
-          src="/clipped-hero-img.png"
+          src="/hero-clipped-mobile.avif" // clipped-hero-img.png
           alt="Fresh cookies"
           fill
           priority
@@ -46,7 +46,7 @@ export default function Hero() {
       {/* --- Desktop Full-Height Image --- */}
       <div className="absolute inset-0 z-0 hidden md:block">
         <Image
-          src="/clipped-rotated-hero-img.png"
+          src="/original-hero-clipped-desktop.avif" // clipped-rotated-hero-img.png
           alt="Fresh cookies"
           fill
           priority
