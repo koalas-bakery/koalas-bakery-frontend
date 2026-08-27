@@ -1,165 +1,193 @@
-"use client";
-
 import Image from "next/image";
 
 function FeatureCard({ title, description, icon, isLargeIcon }) {
   return (
-    <div className="group relative flex w-full flex-row items-center justify-start rounded-2xl border border-[#7C5B5E]/15 bg-[#FDFDFD] p-3.5 xl:p-4 2xl:p-5 text-left transition-all duration-200 hover:-translate-y-0.5 cursor-default shadow-sm">
-      {/* Icon Container (Scales: 44px -> 48px -> 56px) */}
-
+    <div className="group relative flex w-full flex-row items-center justify-start rounded-2xl border border-[#7C5B5E]/15 p-3 sm:p-4 text-left transition-all duration-200 hover:-translate-y-0.5 cursor-default">
+      {/* Icon Container (Scales up cleanly on md+) */}
       {icon && (
-        <div className="mr-3.5 xl:mr-4 2xl:mr-5 flex h-11 w-11 xl:h-12 xl:w-12 2xl:h-14 2xl:w-14 shrink-0 items-center justify-center rounded-xl border border-[#7C5B5E]/15 bg-[#F8F3EE] p-2 xl:p-2.5 2xl:p-3 transition-transform duration-200 group-hover:scale-105">
+        <div className="mr-3 sm:mr-4 flex h-11 w-11 sm:h-12 sm:w-12 md:h-14 md:w-14 shrink-0 items-center justify-center rounded-xl border border-[#7C5B5E]/10 p-2 sm:p-2.5 transition-transform duration-200">
           <Image
             src={icon}
             alt={title}
             width={40}
             height={40}
-            className={`h-auto w-[26px] xl:w-[30px] 2xl:w-[34px] object-contain transition-all ${
+            className={`h-auto w-6 sm:w-7 md:w-8 object-contain transition-all ${
               isLargeIcon ? "scale-110" : ""
             }`}
           />
         </div>
       )}
 
-      {/* Text Container */}
-
+      {/* Text Container (Dynamic responsive typography) */}
       <div className="flex flex-col">
-        <h3 className="font-display text-base xl:text-lg 2xl:text-xl font-bold text-[#7C5B5E]">
+        <h3 className="font-display text-sm sm:text-base md:text-lg font-bold text-[#7C5B5E]">
           {title}
         </h3>
 
-        <p className="mt-0.5 text-xs xl:text-sm 2xl:text-base font-semibold leading-snug text-[#7C5B5E]/80">
+        <p className="mt-0.5 text-xs sm:text-sm font-semibold leading-snug text-[#7C5B5E]/75">
           {description}
         </p>
       </div>
     </div>
   );
 }
+
 export default function Features() {
   return (
-    <section className="relative z-10 flex flex-col items-center justify-center bg-[#F8F3EE] px-6 py-10 sm:py-12">
-      {/* Top Sine Wave Edge (Shorter Height + Higher Wave Frequency) */}
-      <div className="absolute left-0 top-[1px] w-full -translate-y-full overflow-hidden leading-none pointer-events-none">
-        <svg
-          viewBox="0 0 1000 100"
-          preserveAspectRatio="none"
-          shapeRendering="geometricPrecision"
-          className="block h-6 w-full sm:hidden"
-        >
-          <path
-            d="M 0 100 L 0 70 Q 12.5 40 25 70 T 50 70 T 75 70 T 100 70 T 125 70 T 150 70 T 175 70 T 200 70 T 225 70 T 250 70 T 275 70 T 300 70 T 325 70 T 350 70 T 375 70 T 400 70 T 425 70 T 450 70 T 475 70 T 500 70 T 525 70 T 550 70 T 575 70 T 600 70 T 625 70 T 650 70 T 675 70 T 700 70 T 725 70 T 750 70 T 775 70 T 800 70 T 825 70 T 850 70 T 875 70 T 900 70 T 925 70 T 950 70 T 975 70 T 1000 70 L 1000 100 Z"
-            fill="#F8F3EE"
-          />
-        </svg>
-        <svg
-          viewBox="0 0 1200 100"
-          preserveAspectRatio="none"
-          shapeRendering="geometricPrecision"
-          className="hidden h-8 w-full sm:block md:hidden"
-        >
-          <path
-            d="M 0 100 L 0 70 Q 12.5 40 25 70 T 50 70 T 75 70 T 100 70 T 125 70 T 150 70 T 175 70 T 200 70 T 225 70 T 250 70 T 275 70 T 300 70 T 325 70 T 350 70 T 375 70 T 400 70 T 425 70 T 450 70 T 475 70 T 500 70 T 525 70 T 550 70 T 575 70 T 600 70 T 625 70 T 650 70 T 675 70 T 700 70 T 725 70 T 750 70 T 775 70 T 800 70 T 825 70 T 850 70 T 875 70 T 900 70 T 925 70 T 950 70 T 975 70 T 1000 70 T 1025 70 T 1050 70 T 1075 70 T 1100 70 T 1125 70 T 1150 70 T 1175 70 T 1200 70 L 1200 100 Z"
-            fill="#F8F3EE"
-          />
-        </svg>
-        <svg
-          viewBox="0 0 1400 100"
-          preserveAspectRatio="none"
-          shapeRendering="geometricPrecision"
-          className="hidden h-10 w-full md:block lg:hidden"
-        >
-          <path
-            d="M 0 100 L 0 70 Q 12.5 40 25 70 T 50 70 T 75 70 T 100 70 T 125 70 T 150 70 T 175 70 T 200 70 T 225 70 T 250 70 T 275 70 T 300 70 T 325 70 T 350 70 T 375 70 T 400 70 T 425 70 T 450 70 T 475 70 T 500 70 T 525 70 T 550 70 T 575 70 T 600 70 T 625 70 T 650 70 T 675 70 T 700 70 T 725 70 T 750 70 T 775 70 T 800 70 T 825 70 T 850 70 T 875 70 T 900 70 T 925 70 T 950 70 T 975 70 T 1000 70 T 1025 70 T 1050 70 T 1075 70 T 1100 70 T 1125 70 T 1150 70 T 1175 70 T 1200 70 T 1225 70 T 1250 70 T 1275 70 T 1300 70 T 1325 70 T 1350 70 T 1375 70 T 1400 70 L 1400 100 Z"
-            fill="#F8F3EE"
-          />
-        </svg>
-        <svg
-          viewBox="0 0 1600 100"
-          preserveAspectRatio="none"
-          shapeRendering="geometricPrecision"
-          className="hidden h-12 w-full lg:block"
-        >
-          <path
-            d="M 0 100 L 0 70 Q 12.5 40 25 70 T 50 70 T 75 70 T 100 70 T 125 70 T 150 70 T 175 70 T 200 70 T 225 70 T 250 70 T 275 70 T 300 70 T 325 70 T 350 70 T 375 70 T 400 70 T 425 70 T 450 70 T 475 70 T 500 70 T 525 70 T 550 70 T 575 70 T 600 70 T 625 70 T 650 70 T 675 70 T 700 70 T 725 70 T 750 70 T 775 70 T 800 70 T 825 70 T 850 70 T 875 70 T 900 70 T 925 70 T 950 70 T 975 70 T 1000 70 T 1025 70 T 1050 70 T 1075 70 T 1100 70 T 1125 70 T 1150 70 T 1175 70 T 1200 70 T 1225 70 T 1250 70 T 1275 70 T 1300 70 T 1325 70 T 1350 70 T 1375 70 T 1400 70 T 1425 70 T 1450 70 T 1475 70 T 1500 70 T 1525 70 T 1550 70 T 1575 70 T 1600 70 L 1600 100 Z"
-            fill="#F8F3EE"
-          />
-        </svg>
-      </div>
+    <section className="relative z-10 px-4 py-16 sm:px-6 bg-[#DBE4EA]">
+      {/* Centered Receipt Paper Slip (Creamish-Whitish, Max 656px Width, Drop Shadow) */}
+      <div className="relative mx-auto max-w-[656px] bg-[#FDFDFD] px-6 py-8 sm:px-10 sm:py-10 shadow-2xl border-x border-[#7C5B5E]/10">
+        {/* Top Dashed Line (5px inside top edge - doubled dash length) */}
+        <div className="absolute top-[5px] left-0 w-full h-[1px] pointer-events-none z-10 overflow-hidden">
+          <svg className="w-full h-full">
+            <line
+              x1="0"
+              y1="0.5"
+              x2="100%"
+              y2="0.5"
+              stroke="#7C5B5E"
+              strokeOpacity="0.3"
+              strokeWidth="1"
+              strokeDasharray="8 4"
+            />
+          </svg>
+        </div>
+        {/* Top Scalloped Perforated Edge */}
+        <div className="absolute left-0 top-[1px] w-full h-3 -translate-y-full pointer-events-none overflow-hidden">
+          <svg className="w-full h-full">
+            <defs>
+              <pattern
+                id="scallop-cutout-top"
+                x="0"
+                y="0"
+                width="16"
+                height="12"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  d="M 0,0 L 3,0 A 5,5 0 0,0 13,0 L 16,0 L 16,12 L 0,12 Z"
+                  fill="#FDFDFD"
+                />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#scallop-cutout-top)" />
+          </svg>
+        </div>
 
-      {/* Bottom Upside-Down Sine Wave Edge */}
-      <div className="absolute left-0 bottom-[1px] w-full translate-y-full rotate-180 overflow-hidden leading-none pointer-events-none">
-        <svg
-          viewBox="0 0 1000 100"
-          preserveAspectRatio="none"
-          shapeRendering="geometricPrecision"
-          className="block h-6 w-full sm:hidden"
-        >
-          <path
-            d="M 0 100 L 0 70 Q 12.5 40 25 70 T 50 70 T 75 70 T 100 70 T 125 70 T 150 70 T 175 70 T 200 70 T 225 70 T 250 70 T 275 70 T 300 70 T 325 70 T 350 70 T 375 70 T 400 70 T 425 70 T 450 70 T 475 70 T 500 70 T 525 70 T 550 70 T 575 70 T 600 70 T 625 70 T 650 70 T 675 70 T 700 70 T 725 70 T 750 70 T 775 70 T 800 70 T 825 70 T 850 70 T 875 70 T 900 70 T 925 70 T 950 70 T 975 70 T 1000 70 L 1000 100 Z"
-            fill="#F8F3EE"
-          />
-        </svg>
-        <svg
-          viewBox="0 0 1200 100"
-          preserveAspectRatio="none"
-          shapeRendering="geometricPrecision"
-          className="hidden h-8 w-full sm:block md:hidden"
-        >
-          <path
-            d="M 0 100 L 0 70 Q 12.5 40 25 70 T 50 70 T 75 70 T 100 70 T 125 70 T 150 70 T 175 70 T 200 70 T 225 70 T 250 70 T 275 70 T 300 70 T 325 70 T 350 70 T 375 70 T 400 70 T 425 70 T 450 70 T 475 70 T 500 70 T 525 70 T 550 70 T 575 70 T 600 70 T 625 70 T 650 70 T 675 70 T 700 70 T 725 70 T 750 70 T 775 70 T 800 70 T 825 70 T 850 70 T 875 70 T 900 70 T 925 70 T 950 70 T 975 70 T 1000 70 T 1025 70 T 1050 70 T 1075 70 T 1100 70 T 1125 70 T 1150 70 T 1175 70 T 1200 70 L 1200 100 Z"
-            fill="#F8F3EE"
-          />
-        </svg>
-        <svg
-          viewBox="0 0 1400 100"
-          preserveAspectRatio="none"
-          shapeRendering="geometricPrecision"
-          className="hidden h-10 w-full md:block lg:hidden"
-        >
-          <path
-            d="M 0 100 L 0 70 Q 12.5 40 25 70 T 50 70 T 75 70 T 100 70 T 125 70 T 150 70 T 175 70 T 200 70 T 225 70 T 250 70 T 275 70 T 300 70 T 325 70 T 350 70 T 375 70 T 400 70 T 425 70 T 450 70 T 475 70 T 500 70 T 525 70 T 550 70 T 575 70 T 600 70 T 625 70 T 650 70 T 675 70 T 700 70 T 725 70 T 750 70 T 775 70 T 800 70 T 825 70 T 850 70 T 875 70 T 900 70 T 925 70 T 950 70 T 975 70 T 1000 70 T 1025 70 T 1050 70 T 1075 70 T 1100 70 T 1125 70 T 1150 70 T 1175 70 T 1200 70 T 1225 70 T 1250 70 T 1275 70 T 1300 70 T 1325 70 T 1350 70 T 1375 70 T 1400 70 L 1400 100 Z"
-            fill="#F8F3EE"
-          />
-        </svg>
-        <svg
-          viewBox="0 0 1600 100"
-          preserveAspectRatio="none"
-          shapeRendering="geometricPrecision"
-          className="hidden h-12 w-full lg:block"
-        >
-          <path
-            d="M 0 100 L 0 70 Q 12.5 40 25 70 T 50 70 T 75 70 T 100 70 T 125 70 T 150 70 T 175 70 T 200 70 T 225 70 T 250 70 T 275 70 T 300 70 T 325 70 T 350 70 T 375 70 T 400 70 T 425 70 T 450 70 T 475 70 T 500 70 T 525 70 T 550 70 T 575 70 T 600 70 T 625 70 T 650 70 T 675 70 T 700 70 T 725 70 T 750 70 T 775 70 T 800 70 T 825 70 T 850 70 T 875 70 T 900 70 T 925 70 T 950 70 T 975 70 T 1000 70 T 1025 70 T 1050 70 T 1075 70 T 1100 70 T 1125 70 T 1150 70 T 1175 70 T 1200 70 T 1225 70 T 1250 70 T 1275 70 T 1300 70 T 1325 70 T 1350 70 T 1375 70 T 1400 70 T 1425 70 T 1450 70 T 1475 70 T 1500 70 T 1525 70 T 1550 70 T 1575 70 T 1600 70 L 1600 100 Z"
-            fill="#F8F3EE"
-          />
-        </svg>
-      </div>
+        {/* Receipt Header (Monospace Receipt Metadata) */}
+        <div className="flex flex-col items-center text-center font-mono text-[#7C5B5E]">
+          <span className="text-xs font-bold tracking-widest uppercase opacity-60">
+            *** KOALA'S BAKERY ***
+          </span>
+          <h2 className="mt-1 text-2xl font-extrabold sm:text-3xl text-[#7C5B5E]">
+            OUR PROMISE & FEATURES
+          </h2>
+          <div className="mt-2 flex w-full max-w-xs justify-between text-[11px] font-semibold opacity-70">
+            <span>ORDER #0042</span>
+            <span>FRESH DAILY</span>
+          </div>
 
-      {/* 4-in-a-row Desktop Layout */}
-      <div className="grid w-full max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5 2xl:gap-6">
-        <FeatureCard
-          title="Same Day Delivery"
-          description="Warm, fresh treats delivered right to your door in hours."
-          icon="/svgs/truck.svg"
-          isLargeIcon
-        />
+          {/* Receipt Dashed Line */}
+          <div className="my-4 w-full border-b-2 border-dashed border-[#7C5B5E]/30" />
+        </div>
 
-        <FeatureCard
-          title="Freshly Baked"
-          description="Baked in small batches every morning with zero preservatives."
-          icon="/svgs/cookie.svg"
-        />
+        {/* Feature Cards Grid (2x2 Layout to match image, max 656px compatible) */}
+        <div className="my-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+          <FeatureCard
+            title="Same Day Delivery"
+            description="Warm, fresh treats delivered right to your door in hours."
+            icon="/svgs/truck.svg"
+            isLargeIcon
+          />
 
-        <FeatureCard
-          title="Quality Ingredients"
-          description="Made with real butter, organic flour, and premium cocoa."
-          icon="/svgs/wheat.svg"
-        />
+          <FeatureCard
+            title="Freshly Baked"
+            description="Baked in small batches every morning with zero preservatives."
+            icon="/svgs/cookie.svg"
+          />
 
-        <FeatureCard
-          title="Customer Happiness"
-          description="Loved by thousands with a 100% satisfaction guarantee."
-          icon="/svgs/happy.svg"
-        />
+          <FeatureCard
+            title="Quality Ingredients"
+            description="Made with real butter, organic flour, and premium cocoa."
+            icon="/svgs/wheat.svg"
+          />
+
+          <FeatureCard
+            title="Customer Happiness"
+            description="Loved by thousands with a 100% satisfaction guarantee."
+            icon="/svgs/happy.svg"
+          />
+        </div>
+
+        {/* Receipt Footer */}
+        <div className="mt-6 flex flex-col items-center text-center font-mono text-[#7C5B5E]">
+          <div className="mb-4 w-full border-b-2 border-dashed border-[#7C5B5E]/30" />
+
+          <div className="flex w-full max-w-sm justify-between text-xs font-bold tracking-wider">
+            <span>TOTAL QUALITY:</span>
+            <span>100% GUARANTEED</span>
+          </div>
+
+          <p className="mt-4 text-[11px] tracking-widest uppercase opacity-60">
+            *** THANK YOU FOR BAKING WITH US ***
+          </p>
+
+          {/* Simulated Barcode */}
+          <div className="mt-3 flex h-8 w-48 items-center justify-between opacity-40">
+            <span className="h-full w-1 bg-[#7C5B5E]" />
+            <span className="h-full w-2 bg-[#7C5B5E]" />
+            <span className="h-full w-0.5 bg-[#7C5B5E]" />
+            <span className="h-full w-3 bg-[#7C5B5E]" />
+            <span className="h-full w-1 bg-[#7C5B5E]" />
+            <span className="h-full w-0.5 bg-[#7C5B5E]" />
+            <span className="h-full w-2 bg-[#7C5B5E]" />
+            <span className="h-full w-1 bg-[#7C5B5E]" />
+            <span className="h-full w-3 bg-[#7C5B5E]" />
+            <span className="h-full w-0.5 bg-[#7C5B5E]" />
+            <span className="h-full w-2 bg-[#7C5B5E]" />
+          </div>
+        </div>
+
+        {/* Bottom Scalloped Perforated Edge */}
+        <div className="absolute left-0 bottom-[1px] w-full h-3 translate-y-full pointer-events-none overflow-hidden">
+          <svg className="w-full h-full">
+            <defs>
+              <pattern
+                id="scallop-cutout-bottom"
+                x="0"
+                y="0"
+                width="16"
+                height="12"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  d="M 0,0 L 16,0 L 16,12 L 13,12 A 5,5 0 0,0 3,12 L 0,12 Z"
+                  fill="#FDFDFD"
+                />
+              </pattern>
+            </defs>
+            <rect
+              width="100%"
+              height="100%"
+              fill="url(#scallop-cutout-bottom)"
+            />
+          </svg>
+        </div>
+        {/* Bottom Dashed Line (5px inside bottom edge - doubled dash length) */}
+        <div className="absolute bottom-[5px] left-0 w-full h-[1px] pointer-events-none z-10 overflow-hidden">
+          <svg className="w-full h-full">
+            <line
+              x1="0"
+              y1="0.5"
+              x2="100%"
+              y2="0.5"
+              stroke="#7C5B5E"
+              strokeOpacity="0.3"
+              strokeWidth="1"
+              strokeDasharray="8 4"
+            />
+          </svg>
+        </div>
       </div>
     </section>
   );
