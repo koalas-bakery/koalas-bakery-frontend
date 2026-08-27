@@ -18,7 +18,11 @@ export default function Navbar() {
           className="flex items-center gap-3 font-display"
           onClick={() => setOpen(false)}
         >
-          <img src="/logo.svg" alt="Koala's Bakery" className="h-12 w-auto" />
+          <img
+            src="/svgs/logo.svg"
+            alt="Koala's Bakery"
+            className="h-12 w-auto" 
+          />
           <span className="text-xl font-bold">Koala's Bakery</span>
         </Link>
 

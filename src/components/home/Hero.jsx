@@ -2,40 +2,14 @@
 
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import confetti from "canvas-confetti";
 
 export default function Hero() {
-  const handleConfetti = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (rect.left + rect.width / 2) / window.innerWidth;
-    const y = (rect.top + rect.height / 2) / window.innerHeight;
-
-    const defaults = {
-      spread: 360,
-      ticks: 35,
-      gravity: 0,
-      decay: 0.9,
-      startVelocity: 8,
-      origin: { x, y },
-      colors: ["#F0808B", "#FFB6C1", "#E8A598", "#FF8DA1"],
-      zIndex: 10,
-      disableForReducedMotion: true,
-    };
-
-    confetti({
-      ...defaults,
-      particleCount: 5,
-      scalar: 1.4,
-      shapes: ["star"],
-    });
-  };
-
   return (
     <section className="relative flex h-full w-full items-center overflow-hidden bg-[#FDFDFD]">
       {/* --- Mobile Background (Full Height & Width Cover) --- */}
       <div className="absolute inset-0 z-0 md:hidden">
         <Image
-          src="/hero-clipped-mobile.avif" // clipped-hero-img.png
+          src="/hero-mobile.avif"
           alt="Fresh cookies"
           fill
           priority
@@ -46,7 +20,7 @@ export default function Hero() {
       {/* --- Desktop Full-Height Image --- */}
       <div className="absolute inset-0 z-0 hidden md:block">
         <Image
-          src="/original-hero-clipped-desktop.avif" // clipped-rotated-hero-img.png
+          src="/hero-desktop.avif"
           alt="Fresh cookies"
           fill
           priority
@@ -75,7 +49,6 @@ export default function Hero() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Button
               size="lg"
-              // onClick={handleConfetti}
               className="relative z-30 cursor-pointer rounded-full bg-[#FF7E6B] px-6 py-2.5 text-xs font-bold text-white transition-all duration-200 hover:-translate-y-[2px] hover:bg-[#FF7E6B] sm:px-8 sm:py-3 sm:text-base"
             >
               Order Now
@@ -83,7 +56,6 @@ export default function Hero() {
 
             <Button
               size="lg"
-              // onClick={handleConfetti}
               className="relative z-30 cursor-pointer rounded-full bg-[#F2E4E3] px-6 py-2.5 text-xs font-bold text-[#7C5B5E] transition-all duration-200 hover:-translate-y-[2px] hover:bg-[#F2E4E3] sm:px-8 sm:py-3 sm:text-base"
             >
               View Menu
