@@ -1,67 +1,58 @@
-"use client";
-
-import { Button } from "@/components/ui/button";
 import Image from "next/image";
 
 export default function Hero() {
   return (
-    <section className="relative flex h-full w-full items-center overflow-hidden bg-[#FDFDFD]">
-      {/* --- Mobile Background (Full Height & Width Cover) --- */}
-      <div className="absolute inset-0 z-0 md:hidden">
+    <section className="relative flex min-h-[calc(100svh-5rem)] w-full flex-col lg:flex-row bg-[#FDFDFD]">
+      {/* --- Mobile & Tablet Layout (< 1024px) --- */}
+      {/* Image acts as a full background with a soft darkening overlay */}
+      <div className="absolute inset-0 z-0 lg:hidden">
         <Image
           src="/hero-mobile.avif"
-          alt="Fresh cookies"
+          alt="Freshly baked artisan cookies"
           fill
           priority
-          className="object-cover object-top"
+          className="object-cover object-center"
         />
+        {/* Soft overlay to guarantee text legibility on messy image backgrounds */}
+        <div className="absolute inset-0 bg-[#7C5B5E]/10" />
       </div>
 
-      {/* --- Desktop Full-Height Image --- */}
-      <div className="absolute inset-0 z-0 hidden md:block">
-        <Image
-          src="/hero-desktop.avif"
-          alt="Fresh cookies"
-          fill
-          priority
-          className="object-contain object-right"
-        />
-      </div>
-
-      {/* --- Text & CTA Content Inside Glass Box --- */}
-      <div className="relative z-20 mx-auto w-full max-w-7xl px-6 md:px-12 lg:px-20">
-        <div className="mt-48 max-w-xl p-0 max-[1160px]:rounded-3xl max-[1160px]:border max-[1160px]:border-white/60 max-[1160px]:bg-[#FCF8F5]/85 max-[1160px]:p-8 max-[1160px]:backdrop-blur-md max-[1160px]:shadow-lg md:mt-0 md:p-10">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#FF7E6B] md:text-sm">
-            HOMEMADE GOODNESS
+      {/* --- Text Content (Left on Desktop, Centered on Mobile) --- */}
+      <div className="relative z-10 flex w-full flex-1 items-center justify-center p-6 sm:p-12 lg:w-[45%] lg:justify-start lg:px-16 xl:px-24">
+        {/* Glass card on mobile -> Transparent flat text on desktop */}
+        <div className="w-full max-w-lg rounded-3xl border border-[#DACDCC]/60 bg-[#FDFDFD]/90 p-8 shadow-xl backdrop-blur-md lg:border-none lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
+          <p className="text-sm font-extrabold uppercase tracking-widest text-[#7C5B5E]">
+            Homemade Goodness
           </p>
 
-          <h1 className="font-display text-2xl font-bold leading-tight text-[#7C5B5E] sm:text-3xl md:text-4xl lg:text-5xl">
-            Baked with love,
-            <br />
+          <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.15] text-[#7C5B5E] sm:text-5xl lg:text-6xl">
+            Baked with love, <br />
             just for you.
           </h1>
 
-          <p className="mt-4 text-sm font-semibold leading-relaxed text-[#7C5B5E] md:text-base">
-            Delicious homemade cookies, brownies, muffins and more - made with
+          <p className="mt-5 text-base font-medium leading-relaxed text-[#7C5B5E]/90 sm:text-lg">
+            Delicious homemade cookies, brownies, muffins and more — made with
             the finest ingredients and a whole lot of love.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button
-              size="lg"
-              className="relative z-30 cursor-pointer rounded-full bg-[#FF7E6B] px-6 py-2.5 text-xs font-bold text-white transition-all duration-200 hover:-translate-y-[2px] hover:bg-[#FF7E6B] sm:px-8 sm:py-3 sm:text-base"
-            >
+          <div className="mt-8">
+            <button className="group relative overflow-hidden rounded-full bg-[#7C5B5E] px-8 py-4 text-sm font-bold tracking-wide text-[#FDFDFD] shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-[#F2D6D6] hover:text-[#7C5B5E] hover:shadow-xl hover:shadow-[#7C5B5E]/20 sm:text-base">
               Order Now
-            </Button>
-
-            <Button
-              size="lg"
-              className="relative z-30 cursor-pointer rounded-full bg-[#F2E4E3] px-6 py-2.5 text-xs font-bold text-[#7C5B5E] transition-all duration-200 hover:-translate-y-[2px] hover:bg-[#F2E4E3] sm:px-8 sm:py-3 sm:text-base"
-            >
-              View Menu
-            </Button>
+            </button>
           </div>
         </div>
+      </div>
+
+      {/* --- Desktop Image Layout (>= 1024px) --- */}
+      {/* Takes up exactly the remaining space and fills it cleanly */}
+      <div className="relative hidden w-[55%] lg:block">
+        <Image
+          src="/hero-desktop.avif"
+          alt="Freshly baked artisan cookies"
+          fill
+          priority
+          className="object-cover object-center"
+        />
       </div>
     </section>
   );

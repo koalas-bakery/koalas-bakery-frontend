@@ -75,8 +75,8 @@ export default function Cart() {
 
   return (
     <Sheet>
-      <SheetTrigger className="relative inline-flex items-center justify-center rounded-md cursor-pointer p-5 text-sm font-medium transition-transform hover:scale-105 hover:bg-transparent hover:text-[#7C5B5E]">
-        <ShoppingCart className="size-6" />
+      <SheetTrigger className="border border-[#7C5B5E]/10 hover:bg-slate-500/5 transition-colors p-2 rounded-lg">
+        <ShoppingCart className="size-5" />
         {items.length > 0 && (
           <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#FF8370] text-[10px] font-bold text-white">
             {totalCartBadgeCount}
@@ -84,11 +84,7 @@ export default function Cart() {
         )}
       </SheetTrigger>
 
-      <SheetContent className="flex w-screen flex-col overflow-hidden border-l-[3px] border-[#7C5B5E] bg-[#FDFDFD] p-0 sm:max-w-[550px] [&>button]:hidden">
-        <SheetClose className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#7C5B5E] bg-[#F8F3EE] text-[#7C5B5E] transition-colors hover:bg-[#DBE4EA]">
-          <span className="font-bold">✕</span>
-        </SheetClose>
-
+      <SheetContent className="flex flex-col overflow-hidden border-l-[3px] border-[#7C5B5E] bg-[#FDFDFD] p-0">
         <div className="flex h-full flex-col">
           <SheetHeader className="shrink-0 px-6 pb-4 pt-8">
             <SheetTitle className="text-2xl font-bold text-[#7C5B5E] md:text-3xl">

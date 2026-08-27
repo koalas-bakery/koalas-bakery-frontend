@@ -5,7 +5,7 @@ function FeatureCard({ title, description, icon, isLargeIcon }) {
     <div className="group relative flex w-full flex-row items-center justify-start rounded-2xl border border-[#7C5B5E]/15 p-3 sm:p-4 text-left transition-all duration-200 hover:-translate-y-0.5 cursor-default">
       {/* Icon Container (Scales up cleanly on md+) */}
       {icon && (
-        <div className="mr-3 sm:mr-4 flex h-11 w-11 sm:h-12 sm:w-12 md:h-14 md:w-14 shrink-0 items-center justify-center rounded-xl border border-[#7C5B5E]/10 p-2 sm:p-2.5 transition-transform duration-200">
+        <div className="mr-3 sm:mr-4 flex h-11 w-11 sm:h-12 sm:w-12 md:h-14 md:w-14 shrink-0 items-center justify-center rounded-xl border border-[#7C5B5E]/10 p-2 sm:p-2.5">
           <Image
             src={icon}
             alt={title}
@@ -20,11 +20,11 @@ function FeatureCard({ title, description, icon, isLargeIcon }) {
 
       {/* Text Container (Dynamic responsive typography) */}
       <div className="flex flex-col">
-        <h3 className="font-display text-sm sm:text-base md:text-lg font-bold text-[#7C5B5E]">
+        <h3 className="font-display text-sm sm:text-base font-bold text-[#7C5B5E]">
           {title}
         </h3>
 
-        <p className="mt-0.5 text-xs sm:text-sm font-semibold leading-snug text-[#7C5B5E]/75">
+        <p className="mt-0.5 text-xs xl:text-sm font-semibold leading-snug text-[#7C5B5E]/75">
           {description}
         </p>
       </div>
@@ -36,7 +36,7 @@ export default function Features() {
   return (
     <section className="relative z-10 px-4 py-16 sm:px-6 bg-[#DBE4EA]">
       {/* Centered Receipt Paper Slip (Creamish-Whitish, Max 656px Width, Drop Shadow) */}
-      <div className="relative mx-auto max-w-[656px] bg-[#FDFDFD] px-6 py-8 sm:px-10 sm:py-10 shadow-2xl border-x border-[#7C5B5E]/10">
+      <div className="relative mx-auto max-w-[656px] bg-[#FDFDFD] px-6 py-8 sm:px-10 sm:py-10 shadow-xl border-x border-[#7C5B5E]/10">
         {/* Top Dashed Line (5px inside top edge - doubled dash length) */}
         <div className="absolute top-[5px] left-0 w-full h-[1px] pointer-events-none z-10 overflow-hidden">
           <svg className="w-full h-full">
