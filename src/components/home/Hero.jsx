@@ -1,57 +1,49 @@
+import { ArrowDown, Sparkles } from "lucide-react";
 import Image from "next/image";
 
 export default function Hero() {
   return (
-    <section className="relative flex min-h-[calc(100svh-5rem)] w-full flex-col lg:flex-row bg-[#FDFDFD]">
-      {/* --- Mobile & Tablet Layout (< 1024px) --- */}
-      {/* Image acts as a full background with a soft darkening overlay */}
-      <div className="absolute inset-0 z-0 lg:hidden">
-        <Image
-          src="/hero-mobile.avif"
-          alt="Freshly baked artisan cookies"
-          fill
-          priority
-          className="object-cover object-center"
-        />
-        {/* Soft overlay to guarantee text legibility on messy image backgrounds */}
-        <div className="absolute inset-0 bg-[#7C5B5E]/10" />
-      </div>
-
-      {/* --- Text Content (Left on Desktop, Centered on Mobile) --- */}
-      <div className="relative z-10 flex w-full flex-1 items-center justify-center p-6 sm:p-12 lg:w-[45%] lg:justify-start lg:px-16 xl:px-24">
-        {/* Glass card on mobile -> Transparent flat text on desktop */}
-        <div className="w-full max-w-lg rounded-3xl border border-[#DACDCC]/60 bg-[#FDFDFD]/90 p-8 shadow-xl backdrop-blur-md lg:border-none lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
-          <p className="text-sm font-extrabold uppercase tracking-widest text-[#7C5B5E]">
-            Homemade Goodness
+    <section className="relative flex min-h-[calc(100svh-5rem)] w-full flex-col-reverse lg:flex-row bg-[#FFF7E9]">
+      {/* --- Text Section (Bottom Overlap on Mobile, Left 45% on Desktop) --- */}
+      <div className="relative z-10 -mt-10 flex w-full flex-col justify-center bg-[#FFF7E9] px-6 py-10 sm:px-12 lg:mt-0 lg:w-[45%] lg:px-0 lg:py-0">
+        <div className="mx-auto w-full max-w-lg lg:pl-7">
+          <p className="font-fredoka text-sm lg:text-base tracking-[0.7px] font-semibold text-[#5D2B1C]">
+            SMALL BATCH GOODNESS
           </p>
 
-          <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.15] text-[#7C5B5E] sm:text-5xl lg:text-6xl">
-            Baked with love, <br />
-            just for you.
+          <h1 className="mt-5 font-dynapuff font-bold text-4xl sm:text-5xl lg:text-6xl xl:text-7xl tracking-[-1px] leading-[1.03em] text-[#5D2B1C]">
+            Freshly Baked, Made with Love.
           </h1>
 
-          <p className="mt-5 text-base font-medium leading-relaxed text-[#7C5B5E]/90 sm:text-lg">
-            Delicious homemade cookies, brownies, muffins and more — made with
-            the finest ingredients and a whole lot of love.
+          <p className="mt-7 text-base lg:text-xl font-fredoka font-medium leading-[1.45em] text-[#7D5142]/90">
+            Soft, chunky, chocolatey treats made to make your afternoon a little
+            happier.
           </p>
 
-          <div className="mt-8">
-            <button className="group relative overflow-hidden rounded-full bg-[#7C5B5E] px-8 py-4 text-sm font-bold tracking-wide text-[#FDFDFD] shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-[#F2D6D6] hover:text-[#7C5B5E] hover:shadow-xl hover:shadow-[#7C5B5E]/20 sm:text-base">
-              Order Now
+          <div className="mt-7">
+            <button className="group flex items-center gap-2 font-fredoka font-bold rounded-3xl bg-[#FFCB59] px-8 py-4 text-lg text-[#552C1E] transition-all duration-300 cursor-pointer">
+              Explore our menu
+              <ArrowDown className="size-5 stroke-3 transition-transform duration-300 group-hover:translate-y-0.5" />
             </button>
+          </div>
+
+          <div className="flex items-center gap-2 mt-6">
+            <Sparkles className="size-5 text-[#E2944B]" />
+            <p className="text-[#A45B3D] font-fredoka font-medium text-base">
+              Warm from our ovens, every day.
+            </p>
           </div>
         </div>
       </div>
 
-      {/* --- Desktop Image Layout (>= 1024px) --- */}
-      {/* Takes up exactly the remaining space and fills it cleanly */}
-      <div className="relative hidden w-[55%] lg:block">
+      {/* --- Image Section (Top on Mobile, Right 55% on Desktop) --- */}
+      <div className="relative h-[42vh] min-h-[300px] w-full lg:h-auto lg:min-h-full lg:w-[55%]">
         <Image
-          src="/hero-desktop.avif"
+          src="/chatgtt-peach.png"
           alt="Freshly baked artisan cookies"
           fill
           priority
-          className="object-cover object-center"
+          className="object-cover object-right"
         />
       </div>
     </section>

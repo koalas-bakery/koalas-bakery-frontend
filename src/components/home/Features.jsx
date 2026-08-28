@@ -2,7 +2,7 @@ import Image from "next/image";
 
 function FeatureCard({ title, description, icon, isLargeIcon }) {
   return (
-    <div className="group relative flex w-full flex-row items-center justify-start rounded-2xl border border-[#7C5B5E]/15 p-3 sm:p-4 text-left transition-all duration-200 hover:-translate-y-0.5 cursor-default">
+    <div className="group relative flex w-full flex-row items-center justify-start rounded-2xl border border-[#7C5B5E]/15 p-3 sm:p-4 text-left font-fredoka transition-all duration-200 hover:-translate-y-0.5 cursor-default">
       {/* Icon Container (Scales up cleanly on md+) */}
       {icon && (
         <div className="mr-3 sm:mr-4 flex h-11 w-11 sm:h-12 sm:w-12 md:h-14 md:w-14 shrink-0 items-center justify-center rounded-xl border border-[#7C5B5E]/10 p-2 sm:p-2.5">
@@ -20,11 +20,11 @@ function FeatureCard({ title, description, icon, isLargeIcon }) {
 
       {/* Text Container (Dynamic responsive typography) */}
       <div className="flex flex-col">
-        <h3 className="font-display text-sm sm:text-base font-bold text-[#7C5B5E]">
+        <h3 className="text-sm sm:text-base font-semibold text-[#7C5B5E]">
           {title}
         </h3>
 
-        <p className="mt-0.5 text-xs xl:text-sm font-semibold leading-snug text-[#7C5B5E]/75">
+        <p className="mt-0.5 text-xs xl:text-sm font-medium leading-snug text-[#7C5B5E]/75">
           {description}
         </p>
       </div>
@@ -34,7 +34,7 @@ function FeatureCard({ title, description, icon, isLargeIcon }) {
 
 export default function Features() {
   return (
-    <section className="relative z-10 px-4 py-16 sm:px-6 bg-[#DBE4EA]">
+    <section className="relative z-10 px-4 py-16 sm:px-6 bg-[#F2AFC3]">
       {/* Centered Receipt Paper Slip (Creamish-Whitish, Max 656px Width, Drop Shadow) */}
       <div className="relative mx-auto max-w-[656px] bg-[#FDFDFD] px-6 py-8 sm:px-10 sm:py-10 shadow-xl border-x border-[#7C5B5E]/10">
         {/* Top Dashed Line (5px inside top edge - doubled dash length) */}
@@ -79,7 +79,7 @@ export default function Features() {
           <span className="text-xs font-bold tracking-widest uppercase opacity-60">
             *** KOALA'S BAKERY ***
           </span>
-          <h2 className="mt-1 text-2xl font-extrabold sm:text-3xl text-[#7C5B5E]">
+          <h2 className="mt-1 text-2xl font-dynapuff font-semibold sm:text-3xl text-[#7C5B5E]">
             OUR PROMISE & FEATURES
           </h2>
           <div className="mt-2 flex w-full max-w-xs justify-between text-[11px] font-semibold opacity-70">
@@ -134,17 +134,29 @@ export default function Features() {
 
           {/* Simulated Barcode */}
           <div className="mt-3 flex h-8 w-48 items-center justify-between opacity-40">
+            <span className="h-full w-0.5 bg-[#7C5B5E]" />
+            <span className="h-full w-1 bg-[#7C5B5E]" />
+            <span className="h-full w-0.5 bg-[#7C5B5E]" />
+            <span className="h-full w-1.5 bg-[#7C5B5E]" />
+            <span className="h-full w-0.5 bg-[#7C5B5E]" />
+            <span className="h-full w-2 bg-[#7C5B5E]" />
+            <span className="h-full w-1 bg-[#7C5B5E]" />
+            <span className="h-full w-0.5 bg-[#7C5B5E]" />
+            <span className="h-full w-1.5 bg-[#7C5B5E]" />
+            <span className="h-full w-0.5 bg-[#7C5B5E]" />
             <span className="h-full w-1 bg-[#7C5B5E]" />
             <span className="h-full w-2 bg-[#7C5B5E]" />
             <span className="h-full w-0.5 bg-[#7C5B5E]" />
-            <span className="h-full w-3 bg-[#7C5B5E]" />
             <span className="h-full w-1 bg-[#7C5B5E]" />
+            <span className="h-full w-1.5 bg-[#7C5B5E]" />
             <span className="h-full w-0.5 bg-[#7C5B5E]" />
             <span className="h-full w-2 bg-[#7C5B5E]" />
             <span className="h-full w-1 bg-[#7C5B5E]" />
-            <span className="h-full w-3 bg-[#7C5B5E]" />
             <span className="h-full w-0.5 bg-[#7C5B5E]" />
-            <span className="h-full w-2 bg-[#7C5B5E]" />
+            <span className="h-full w-1.5 bg-[#7C5B5E]" />
+            <span className="h-full w-0.5 bg-[#7C5B5E]" />
+            <span className="h-full w-1 bg-[#7C5B5E]" />
+            <span className="h-full w-0.5 bg-[#7C5B5E]" />
           </div>
         </div>
 

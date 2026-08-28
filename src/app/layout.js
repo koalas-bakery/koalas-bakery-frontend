@@ -1,6 +1,17 @@
-import { Geist, Geist_Mono, Sour_Gummy } from "next/font/google";
+import { Geist, Geist_Mono, DynaPuff, Fredoka } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
+
+
+const dynaPuff = DynaPuff({
+  subsets: ["latin"],
+  variable: "--font-dynapuff",
+});
+
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  variable: "--font-fredoka",
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -10,11 +21,6 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-const sourGummy = Sour_Gummy({
-  subsets: ["latin"],
-  variable: "--font-sour-gummy",
 });
 
 export const metadata = {
@@ -27,7 +33,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${sourGummy.variable} ${geistSans.variable} ${geistMono.variable}  h-full antialiased`}
+      className={`${dynaPuff.variable} ${fredoka.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Navbar />
