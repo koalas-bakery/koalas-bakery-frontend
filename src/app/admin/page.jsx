@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import {
   Package,
@@ -11,11 +11,9 @@ import {
   Key,
   RefreshCw,
   X,
-  CheckCircle2,
-  Clock,
-  ChefHat,
-  XCircle,
 } from "lucide-react";
+import { productsApi, ordersApi, ApiError } from "@/lib/api";
+import StatusToast from "@/components/ui/StatusToast";
 
 export default function AdminPage() {
   const [adminSecret, setAdminSecret] = useState("");
@@ -26,6 +24,7 @@ export default function AdminPage() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState(null);
 
   // Product Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -41,84 +40,102 @@ export default function AdminPage() {
     max_purchasable_limit: "20",
   });
 
-  // Persist Secret in LocalStorage
-  useEffect(() => {
-    const savedSecret = localStorage.getItem("bakery_admin_secret");
-    if (savedSecret) {
-      setAdminSecret(savedSecret);
-      setIsAuthenticated(true);
-    }
-  }, []);
-
-  const getHeaders = () => ({
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${adminSecret}`,
-  });
-
   const handleLogin = (e) => {
     e.preventDefault();
     if (!adminSecret.trim()) return;
-    localStorage.setItem("bakery_admin_secret", adminSecret);
     setIsAuthenticated(true);
-    fetchData();
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("bakery_admin_secret");
     setAdminSecret("");
     setIsAuthenticated(false);
   };
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     if (!adminSecret) return;
     setLoading(true);
     setError("");
 
     try {
-      const [prodRes, ordRes] = await Promise.all([
-        fetch("/api/products"),
-        fetch("/api/orders", { headers: getHeaders() }),
+      const [prodData, ordData] = await Promise.all([
+        productsApi.list(),
+        ordersApi.listAll(adminSecret),
       ]);
-
-      const prodData = await prodRes.json();
-      const ordData = await ordRes.json();
-
-      if (ordRes.status === 401) {
-        throw new Error("Invalid Admin Secret Key");
-      }
 
       setProducts(Array.isArray(prodData) ? prodData : []);
       setOrders(Array.isArray(ordData) ? ordData : []);
     } catch (err) {
-      setError(err.message);
-      if (err.message.includes("Invalid")) {
+      const unauthorized = err instanceof ApiError && err.status === 401;
+      setError(unauthorized ? "That secret key is not valid." : "");
+      setNotice({
+        status: "error",
+        message: unauthorized
+          ? "Your admin session is no longer valid."
+          : "Could not load the admin data.",
+      });
+      if (err instanceof ApiError && err.status === 401) {
         setIsAuthenticated(false);
+        setAdminSecret("");
       }
     } finally {
       setLoading(false);
     }
-  };
+  }, [adminSecret]);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      fetchData();
-    }
-  }, [isAuthenticated]);
+    if (!isAuthenticated) return;
+
+    queueMicrotask(fetchData);
+    let timeoutId;
+    const resetInactivityTimer = () => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        setNotice({ status: "error", message: "You were logged out for inactivity." });
+        handleLogout();
+      }, 2 * 60 * 1000);
+    };
+    const activityEvents = ["mousedown", "keydown", "touchstart", "scroll"];
+    activityEvents.forEach((event) =>
+      window.addEventListener(event, resetInactivityTimer),
+    );
+    resetInactivityTimer();
+
+    return () => {
+      clearTimeout(timeoutId);
+      activityEvents.forEach((event) =>
+        window.removeEventListener(event, resetInactivityTimer),
+      );
+    };
+  }, [isAuthenticated, fetchData]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timeoutId = setTimeout(() => setNotice(null), 3500);
+    return () => clearTimeout(timeoutId);
+  }, [notice]);
 
   // Product CRUD
-  const openProductModal = (product = null) => {
+  const openProductModal = async (product = null) => {
     if (product) {
-      setEditingProduct(product);
-      setFormData({
-        name: product.name || "",
-        type: product.type || "cake",
-        size: product.size || "",
-        description: product.description || "",
-        image_url: product.image_url || "",
-        price: product.price || "",
-        stock: product.stock || "",
-        max_purchasable_limit: product.max_purchasable_limit || "20",
-      });
+      try {
+        const fullProduct = await productsApi.getFull(product.id);
+        setEditingProduct(fullProduct);
+        setFormData({
+          name: fullProduct.name || "",
+          type: fullProduct.type || "cake",
+          size: Array.isArray(fullProduct.size)
+            ? fullProduct.size.join(", ")
+            : fullProduct.size || "",
+          description: fullProduct.description || "",
+          image_url: fullProduct.image_url || "",
+          price: fullProduct.price || "",
+          stock: fullProduct.stock || "",
+          max_purchasable_limit: fullProduct.max_purchasable_limit || "20",
+        });
+      } catch {
+        setNotice({ status: "error", message: "Could not load product details." });
+        return;
+      }
     } else {
       setEditingProduct(null);
       setFormData({
@@ -144,28 +161,22 @@ export default function AdminPage() {
       price: parseFloat(formData.price),
       stock: parseInt(formData.stock, 10),
       max_purchasable_limit: parseInt(formData.max_purchasable_limit, 10),
-      size: formData.size.trim() || null,
-    };
+        size: formData.size.trim() ? [formData.size.trim()] : [],
+        is_active: editingProduct ? editingProduct.is_active : true,
+      };
 
-    const url = editingProduct
-      ? `/api/products/${editingProduct.id}`
-      : "/api/products";
-    const method = editingProduct ? "PATCH" : "POST";
-
-    try {
-      const res = await fetch(url, {
-        method,
-        headers: getHeaders(),
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to save product");
+      try {
+        if (editingProduct) {
+          await productsApi.update(editingProduct.id, payload, adminSecret);
+        } else {
+          await productsApi.create(payload, adminSecret);
+        }
 
       setIsModalOpen(false);
+      setNotice({ status: "success", message: "Product saved successfully." });
       fetchData();
     } catch (err) {
-      alert(err.message);
+      setNotice({ status: "error", message: "Could not save the product." });
     } finally {
       setLoading(false);
     }
@@ -174,43 +185,22 @@ export default function AdminPage() {
   const handleDeleteProduct = async (id) => {
     if (!confirm("Are you sure you want to delete this product?")) return;
     try {
-      const res = await fetch(`/api/products/${id}`, {
-        method: "DELETE",
-        headers: getHeaders(),
-      });
-      if (!res.ok) throw new Error("Failed to delete product");
+      await productsApi.remove(id, adminSecret);
+      setNotice({ status: "success", message: "Product removed successfully." });
       fetchData();
     } catch (err) {
-      alert(err.message);
+      setNotice({ status: "error", message: "Could not remove the product." });
     }
   };
 
   // Order Status Updates
   const handleUpdateOrderStatus = async (orderId, newStatus) => {
     try {
-      const res = await fetch(`/api/orders/${orderId}`, {
-        method: "PATCH",
-        headers: getHeaders(),
-        body: JSON.stringify({ status: newStatus }),
-      });
-      if (!res.ok) throw new Error("Failed to update order status");
+      await ordersApi.updateStatus(orderId, newStatus, adminSecret);
+      setNotice({ status: "success", message: "Order status updated." });
       fetchData();
     } catch (err) {
-      alert(err.message);
-    }
-  };
-
-  const handleDeleteOrder = async (orderId) => {
-    if (!confirm("Delete this order record permanently?")) return;
-    try {
-      const res = await fetch(`/api/orders/${orderId}`, {
-        method: "DELETE",
-        headers: getHeaders(),
-      });
-      if (!res.ok) throw new Error("Failed to delete order");
-      fetchData();
-    } catch (err) {
-      alert(err.message);
+      setNotice({ status: "error", message: "Could not update the order status." });
     }
   };
 
@@ -369,13 +359,12 @@ export default function AdminPage() {
                       </div>
 
                       <div className="mt-3 flex flex-wrap gap-2 pt-2">
-                        {order.order_items?.map((item, idx) => (
+                        {order.items?.map((item, idx) => (
                           <div
                             key={idx}
                             className="rounded-lg bg-[#F8F3EE] px-3 py-1 text-xs font-bold text-[#7C5B5E]"
                           >
-                            {item.products?.name}{" "}
-                            {item.products?.size && `(${item.products.size})`} ×{" "}
+                            {item.product_id} ×{" "}
                             {item.quantity}
                           </div>
                         ))}
@@ -401,13 +390,6 @@ export default function AdminPage() {
                           <option value="cancelled">Cancelled</option>
                         </select>
 
-                        <button
-                          onClick={() => handleDeleteOrder(order.id)}
-                          className="cursor-pointer rounded-full border-2 border-red-200 bg-red-50 p-2 text-red-600 hover:bg-red-100"
-                          title="Delete Order"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
                       </div>
                     </div>
                   </div>
@@ -672,6 +654,7 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+      <StatusToast status={notice?.status} message={notice?.message} />
     </div>
   );
 }

@@ -3,11 +3,45 @@
 import { CheckCircle, ChefHat, PackageSearch, Truck } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { ordersApi } from "@/lib/api";
 
 export default function OrderStatusPage() {
-  // Mock data - replace with actual db fetch later
-  const orderNumber = "#ORD-99382";
-  const currentStep = 2; // 1: Placed, 2: Baking, 3: Delivering, 4: Done
+  const searchParams = useSearchParams();
+  const [order, setOrder] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [form, setForm] = useState({ customerName: "", phone: "" });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const findOrders = async (customerName, phone) => {
+    setLoading(true);
+    setError("");
+    try {
+      const customerOrders = await ordersApi.listForCustomer(customerName, phone);
+      setOrders(customerOrders);
+      setOrder(customerOrders[0] || null);
+    } catch {
+      setOrders([]);
+      setOrder(null);
+      setError("We could not find orders for those details.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const customerName = searchParams.get("customer_name");
+    const phone = searchParams.get("phone");
+    if (customerName && phone) {
+      queueMicrotask(() => findOrders(customerName, phone));
+    }
+  }, [searchParams]);
+
+  const orderNumber = order?.order_number || "Order";
+  const statusSteps = { placed: 1, preparing: 2, completed: 4, cancelled: 1 };
+  const currentStep = statusSteps[order?.status] || 1;
 
   const steps = [
     { id: 1, label: "Order Placed", icon: PackageSearch },
@@ -25,6 +59,34 @@ export default function OrderStatusPage() {
         <p className="mb-12 font-bold text-[#7C5B5E]/60">
           Order ID: {orderNumber}
         </p>
+        <form
+          className="mb-8 flex flex-col gap-3 text-left sm:flex-row"
+          onSubmit={(event) => {
+            event.preventDefault();
+            findOrders(form.customerName, form.phone);
+          }}
+        >
+          <input
+            required
+            placeholder="Customer name"
+            value={form.customerName}
+            onChange={(event) =>
+              setForm({ ...form, customerName: event.target.value })
+            }
+            className="min-w-0 flex-1 rounded-xl border-2 border-[#DBE4EA] bg-white px-4 py-3 text-[#7C5B5E]"
+          />
+          <input
+            required
+            placeholder="+923XXXXXXXXX"
+            value={form.phone}
+            onChange={(event) => setForm({ ...form, phone: event.target.value })}
+            className="min-w-0 flex-1 rounded-xl border-2 border-[#DBE4EA] bg-white px-4 py-3 text-[#7C5B5E]"
+          />
+          <Button type="submit" disabled={loading}>
+            {loading ? "Searching..." : "Find Orders"}
+          </Button>
+        </form>
+        {error && <p className="mb-6 font-bold text-red-600">{error}</p>}
 
         {/* Progress Tracker */}
         <div className="relative mb-12 flex justify-between">
@@ -73,6 +135,38 @@ export default function OrderStatusPage() {
             Today, 4:30 PM - 5:00 PM
           </p>
         </div>
+        {orders.length > 1 && (
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            {orders.map((customerOrder) => (
+              <button
+                key={customerOrder.id}
+                onClick={() => setOrder(customerOrder)}
+                className="rounded-full border-2 border-[#DBE4EA] px-3 py-2 text-xs font-bold text-[#7C5B5E]"
+              >
+                {customerOrder.order_number}
+              </button>
+            ))}
+          </div>
+        )}
+        {order?.items?.length > 0 && (
+          <div className="mt-6 rounded-2xl bg-white p-5 text-left">
+            <h2 className="mb-3 font-bold text-[#7C5B5E]">Order items</h2>
+            <div className="space-y-2">
+              {order.items.map((item) => (
+                <div
+                  key={`${item.product_id}-${item.size || ""}`}
+                  className="flex justify-between text-sm font-semibold text-[#7C5B5E]/80"
+                >
+                  <span>
+                    {item.product?.name || "Bakery item"}
+                    {item.size ? ` (${item.size})` : ""} × {item.quantity}
+                  </span>
+                  <span>Rs. {(item.price_at_time * item.quantity).toFixed(2)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="mt-8">
           <Link href="/">

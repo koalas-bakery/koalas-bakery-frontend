@@ -34,9 +34,12 @@ function FeatureCard({ title, description, icon, isLargeIcon }) {
 
 export default function Features() {
   return (
-    <section className="relative z-10 px-4 py-16 sm:px-6 bg-[#F2AFC3]">
+    <section
+      className="relative z-10 px-4 py-16 sm:px-6 bg-[#F2AFC3]"
+      id="features"
+    >
       {/* Centered Receipt Paper Slip (Creamish-Whitish, Max 656px Width, Drop Shadow) */}
-      <div className="relative mx-auto max-w-[656px] bg-[#FDFDFD] px-6 py-8 sm:px-10 sm:py-10 shadow-xl border-x border-[#7C5B5E]/10">
+      <div className="relative mx-auto max-w-[656px] bg-[#FDFDFD] px-6 py-8 sm:px-10 sm:py-10 shadow-xl">
         {/* Top Dashed Line (5px inside top edge - doubled dash length) */}
         <div className="absolute top-[5px] left-0 w-full h-[1px] pointer-events-none z-10 overflow-hidden">
           <svg className="w-full h-full">
@@ -83,7 +86,7 @@ export default function Features() {
             OUR PROMISE & FEATURES
           </h2>
           <div className="mt-2 flex w-full max-w-xs justify-between text-[11px] font-semibold opacity-70">
-            <span>ORDER #0042</span>
+            <span>ORDER: KB-0828-A7F2</span>
             <span>FRESH DAILY</span>
           </div>
 

@@ -21,10 +21,13 @@ export default function Hero() {
           </p>
 
           <div className="mt-7">
-            <button className="group flex items-center gap-2 font-fredoka font-bold rounded-3xl bg-[#FFCB59] px-8 py-4 text-lg text-[#552C1E] transition-all duration-300 cursor-pointer">
+            <a
+              href="#menu"
+              className="group inline-flex items-center gap-2 font-fredoka font-bold rounded-3xl bg-[#FFCB59] px-8 py-4 text-lg text-[#552C1E] transition-all duration-300 cursor-pointer"
+            >
               Explore our menu
               <ArrowDown className="size-5 stroke-3 transition-transform duration-300 group-hover:translate-y-0.5" />
-            </button>
+            </a>
           </div>
 
           <div className="flex items-center gap-2 mt-6">

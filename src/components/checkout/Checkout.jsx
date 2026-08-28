@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useCartStore } from "../home/Cart";
+import { ordersApi } from "@/lib/api";
+import StatusToast from "@/components/ui/StatusToast";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -17,7 +19,7 @@ export default function CheckoutPage() {
     address: "",
   });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [notice, setNotice] = useState(null);
 
   const totalPrice = items.reduce(
     (acc, item) => acc + item.price * item.quantity,
@@ -29,26 +31,30 @@ export default function CheckoutPage() {
     if (items.length === 0) return;
 
     setLoading(true);
-    setError("");
 
     try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-          items,
-        }),
+      await ordersApi.create({
+      customer_name: form.customerName,
+      phone: form.phone,
+      address: form.address,
+      products: items.map((item) => ({
+        productId: item.id,
+        size: item.size,
+        quantity: item.quantity,
+      })),
       });
 
-      const data = await res.json();
-
-      if (!res.ok) throw new Error(data.error || "Checkout failed.");
-
       clearCart();
-      router.push(`/order-status?id=${data.orderId}`);
+      setNotice({ status: "success", message: "Order placed successfully." });
+      setTimeout(
+        () =>
+          router.push(
+            `/orders?customer_name=${encodeURIComponent(form.customerName)}&phone=${encodeURIComponent(form.phone)}`,
+          ),
+        700,
+      );
     } catch (err) {
-      setError(err.message);
+      setNotice({ status: "error", message: "Order could not be placed." });
     } finally {
       setLoading(false);
     }
@@ -68,12 +74,6 @@ export default function CheckoutPage() {
         <h1 className="mb-8 font-display text-3xl font-bold text-[#7C5B5E] md:text-4xl">
           Checkout
         </h1>
-
-        {error && (
-          <div className="mb-6 rounded-xl bg-red-100 p-4 font-bold text-red-600">
-            {error}
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="grid gap-8 md:grid-cols-2">
           {/* Form Section */}
@@ -110,6 +110,7 @@ export default function CheckoutPage() {
                 className="w-full resize-none rounded-xl border-2 border-[#DBE4EA]/50 bg-white px-4 py-3 text-[#7C5B5E] outline-none focus:border-[#FF8370]"
               />
             </div>
+            <StatusToast status={notice?.status} message={notice?.message} />
           </div>
 
           {/* Order Summary Section */}

@@ -6,7 +6,6 @@ import { ShoppingCart, Plus, Minus } from "lucide-react";
 import { Button } from "../ui/button";
 import {
   Sheet,
-  SheetClose,
   SheetContent,
   SheetHeader,
   SheetTitle,
@@ -58,6 +57,7 @@ export const useCartStore = create((set) => ({
           .filter((i) => i.quantity > 0),
       };
     }),
+  clearCart: () => set({ items: [] }),
 }));
 
 export default function Cart() {

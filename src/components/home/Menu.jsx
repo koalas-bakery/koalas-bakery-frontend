@@ -1,11 +1,12 @@
 // Menu.jsx
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import { useCartStore } from "./Cart";
+import { productsApi } from "@/lib/api";
 
 const menuItems = [
   {
@@ -17,7 +18,7 @@ const menuItems = [
     price: 1500,
     size: null,
     baseQuantity: 6,
-    image: "/brownies.png",
+    image: "/products/brownies.avif",
   },
   {
     id: 2,
@@ -28,7 +29,7 @@ const menuItems = [
     price: 500,
     size: null,
     baseQuantity: 5,
-    image: "/chocolate-chip-cookies.png",
+    image: "/products/chocolate-chip-cookies.avif",
   },
   {
     id: 3,
@@ -39,7 +40,7 @@ const menuItems = [
     price: 700,
     size: null,
     baseQuantity: 5,
-    image: "/double-chocolate-cookies.png",
+    image: "/products/double-chocolate-cookies.avif",
   },
   {
     id: 4,
@@ -50,7 +51,7 @@ const menuItems = [
     price: 600,
     size: null,
     baseQuantity: 5,
-    image: "/double-chocolate-oreo-cookies.png",
+    image: "/products/double-chocolate-oreo-cookies.avif",
   },
   {
     id: 5,
@@ -61,7 +62,7 @@ const menuItems = [
     price: 500,
     size: null,
     baseQuantity: 4,
-    image: "/classic-muffins.png",
+    image: "/products/classic-muffins.avif",
   },
   {
     id: 6,
@@ -72,7 +73,7 @@ const menuItems = [
     price: 700,
     size: null,
     baseQuantity: 4,
-    image: "/double-chocolate-muffins.png",
+    image: "/products/double-chocolate-muffins.avif",
   },
   {
     id: 7,
@@ -83,7 +84,7 @@ const menuItems = [
     price: 2000,
     baseQuantity: 1,
     size: "1lb Cake",
-    image: "/oreo-delight.png",
+    image: "/products/oreo-delight.avif",
   },
   {
     id: 8,
@@ -94,14 +95,41 @@ const menuItems = [
     price: 2200,
     baseQuantity: 1,
     size: "1lb Cake",
-    image: "/cocoa-hug.png",
+    image: "/products/cocoa-hug.avif",
   },
 ];
 
 export default function Menu() {
+  const [products, setProducts] = useState(menuItems);
   const [selectedItem, setSelectedItem] = useState(null);
   const [selectedSize, setSelectedSize] = useState("1lb");
+  const [error, setError] = useState("");
   const addToCart = useCartStore((state) => state.addToCart);
+
+  useEffect(() => {
+    productsApi
+      .list()
+      .then((data) => {
+        setProducts(
+          data.map((product) => ({
+            ...product,
+            image: product.image_url,
+            size: Array.isArray(product.size) ? product.size[0] : product.size,
+          })),
+        );
+      })
+      .catch(() => setError("The menu is temporarily unavailable."));
+  }, []);
+
+  const selectProduct = async (product) => {
+    setSelectedItem(product);
+    try {
+      const details = await productsApi.getFull(product.id);
+      setSelectedItem((current) => (current ? { ...current, ...details } : current));
+    } catch {
+      setError("This product is temporarily unavailable.");
+    }
+  };
 
   const closeModal = () => {
     setSelectedItem(null);
@@ -123,19 +151,20 @@ export default function Menu() {
   };
 
   return (
-    <section className="relative w-full bg-[#FDFDFD] px-6 py-24">
+    <section className="relative w-full bg-[#FDFDFD] px-6 py-24" id="menu">
       <div className="mx-auto max-w-7xl">
         <div className="mb-12 text-center">
           <h2 className="font-display text-3xl font-bold text-[#7C5B5E] md:text-4xl">
             Our Menu
           </h2>
         </div>
+        {error && <p className="mb-6 text-center font-semibold text-red-600">{error}</p>}
 
         <div className="grid grid-cols-2 gap-4 sm:gap-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {menuItems.map((item) => (
+        {products.map((item) => (
             <div
               key={item.id}
-              onClick={() => setSelectedItem(item)}
+              onClick={() => selectProduct(item)}
               className="group cursor-pointer flex flex-col overflow-hidden rounded-3xl bg-[#F8F3EE] transition-all duration-200 hover:-translate-y-1 shadow-sm"
             >
               <div className="relative aspect-square md:aspect-[4/5] w-full bg-[#DBE4EA]/50 overflow-hidden">
