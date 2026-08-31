@@ -1,6 +1,9 @@
 import Hero from "@/components/home/Hero";
 import Features from "@/components/home/Features";
-import Menu from "@/components/home/Menu";
+import MenuSection from "@/components/home/MenuSection";
+import { Suspense } from "react";
+
+export const revalidate = 300;
 
 export default function Home() {
   return (
@@ -16,7 +19,9 @@ export default function Home() {
       */}
       <div className="relative z-20 bg-[#FCF8F5] shadow-2xl">
         <Features />
-        <Menu />
+        <Suspense fallback={<div className="px-6 py-24 text-center">Loading menu...</div>}>
+          <MenuSection />
+        </Suspense>
       </div>
     </main>
   );

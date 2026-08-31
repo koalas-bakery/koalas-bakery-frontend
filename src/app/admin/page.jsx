@@ -14,17 +14,39 @@ import {
 } from "lucide-react";
 import { productsApi, ordersApi, ApiError } from "@/lib/api";
 import StatusToast from "@/components/ui/StatusToast";
+import { useBakeryStore } from "@/store/useBakeryStore";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export default function AdminPage() {
   const [adminSecret, setAdminSecret] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState("orders");
 
-  const [products, setProducts] = useState([]);
-  const [orders, setOrders] = useState([]);
+  const adminProducts = useBakeryStore((state) => state.adminProducts);
+  const adminProductLoaded = useBakeryStore((state) => state.adminProductLoaded);
+  const adminProductLoading = useBakeryStore((state) => state.adminProductLoading);
+  const fetchAdminProducts = useBakeryStore((state) => state.fetchAdminProducts);
+  const fetchAdminProductDetail = useBakeryStore(
+    (state) => state.fetchAdminProductDetail,
+  );
+  const adminOrders = useBakeryStore((state) => state.adminOrders);
+  const adminOrderCache = useBakeryStore((state) => state.adminOrderCache);
+  const adminOrderLoading = useBakeryStore((state) => state.adminOrderLoading);
+  const fetchAdminOrders = useBakeryStore((state) => state.fetchAdminOrders);
+  const cacheAdminOrders = useBakeryStore((state) => state.cacheAdminOrders);
+  const upsertAdminProduct = useBakeryStore((state) => state.upsertAdminProduct);
+  const replaceAdminProducts = useBakeryStore((state) => state.replaceAdminProducts);
+  const removeAdminProduct = useBakeryStore((state) => state.removeAdminProduct);
+  const updateAdminOrder = useBakeryStore((state) => state.updateAdminOrder);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   // Product Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -40,10 +62,25 @@ export default function AdminPage() {
     max_purchasable_limit: "20",
   });
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (!adminSecret.trim()) return;
-    setIsAuthenticated(true);
+    const secret = adminSecret.trim();
+    if (!secret) return;
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const orders = await ordersApi.listAll(secret);
+      cacheAdminOrders(secret, orders);
+      setAdminSecret(secret);
+      setIsAuthenticated(true);
+    } catch {
+      setError("That secret key is not valid.");
+      setIsAuthenticated(false);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleLogout = () => {
@@ -51,39 +88,54 @@ export default function AdminPage() {
     setIsAuthenticated(false);
   };
 
-  const fetchData = useCallback(async () => {
-    if (!adminSecret) return;
-    setLoading(true);
-    setError("");
+  const fetchData = useCallback(
+    async (force = false) => {
+      if (!adminSecret) return;
+      setLoading(true);
+      setError("");
 
-    try {
-      const [prodData, ordData] = await Promise.all([
-        productsApi.list(),
-        ordersApi.listAll(adminSecret),
-      ]);
+      try {
+        const [prodData, ordData] = await Promise.all([
+          fetchAdminProducts(force),
+          fetchAdminOrders(adminSecret, force),
+        ]);
 
-      setProducts(Array.isArray(prodData) ? prodData : []);
-      setOrders(Array.isArray(ordData) ? ordData : []);
-    } catch (err) {
-      const unauthorized = err instanceof ApiError && err.status === 401;
-      setError(unauthorized ? "That secret key is not valid." : "");
-      setNotice({
-        status: "error",
-        message: unauthorized
-          ? "Your admin session is no longer valid."
-          : "Could not load the admin data.",
-      });
-      if (err instanceof ApiError && err.status === 401) {
-        setIsAuthenticated(false);
-        setAdminSecret("");
+      if (!Array.isArray(prodData)) {
+        throw new Error("Could not load products.");
       }
-    } finally {
-      setLoading(false);
-    }
-  }, [adminSecret]);
+
+      if (!Array.isArray(ordData)) {
+        throw new Error("Could not load orders.");
+      }
+      } catch (err) {
+        const unauthorized = err instanceof ApiError && err.status === 401;
+        setError(unauthorized ? "That secret key is not valid." : "");
+        setNotice({
+          status: "error",
+          message: unauthorized
+            ? "Your admin session is no longer valid."
+            : "Could not load the admin data.",
+        });
+        if (err instanceof ApiError && err.status === 401) {
+          setIsAuthenticated(false);
+          setAdminSecret("");
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [adminSecret, fetchAdminOrders, fetchAdminProducts],
+  );
 
   useEffect(() => {
     if (!isAuthenticated) return;
+
+    const hasCachedProducts = adminProductLoaded;
+    const hasCachedOrders = Boolean(adminOrderCache[adminSecret]);
+
+    if (hasCachedProducts && hasCachedOrders) {
+      return;
+    }
 
     queueMicrotask(fetchData);
     let timeoutId;
@@ -106,7 +158,7 @@ export default function AdminPage() {
         window.removeEventListener(event, resetInactivityTimer),
       );
     };
-  }, [isAuthenticated, fetchData]);
+  }, [adminOrderCache, adminProductLoaded, adminSecret, fetchData, isAuthenticated]);
 
   useEffect(() => {
     if (!notice) return;
@@ -118,7 +170,7 @@ export default function AdminPage() {
   const openProductModal = async (product = null) => {
     if (product) {
       try {
-        const fullProduct = await productsApi.getFull(product.id);
+        const fullProduct = await fetchAdminProductDetail(product.id);
         setEditingProduct(fullProduct);
         setFormData({
           name: fullProduct.name || "",
@@ -165,17 +217,29 @@ export default function AdminPage() {
         is_active: editingProduct ? editingProduct.is_active : true,
       };
 
-      try {
-        if (editingProduct) {
-          await productsApi.update(editingProduct.id, payload, adminSecret);
-        } else {
-          await productsApi.create(payload, adminSecret);
+    const previousProducts = adminProducts;
+    const optimisticId = editingProduct?.id || `optimistic-${Date.now()}`;
+    const optimisticProduct = {
+      ...(editingProduct || {}),
+      ...payload,
+      id: optimisticId,
+    };
+    upsertAdminProduct(optimisticProduct);
+
+    try {
+        const savedProduct = editingProduct
+          ? await productsApi.update(editingProduct.id, payload, adminSecret)
+          : await productsApi.create(payload, adminSecret);
+        const resolvedProduct = savedProduct?.product || savedProduct;
+        if (resolvedProduct?.id) {
+          if (!editingProduct) removeAdminProduct(optimisticId);
+          upsertAdminProduct(resolvedProduct);
         }
 
       setIsModalOpen(false);
       setNotice({ status: "success", message: "Product saved successfully." });
-      fetchData();
     } catch (err) {
+      replaceAdminProducts(previousProducts);
       setNotice({ status: "error", message: "Could not save the product." });
     } finally {
       setLoading(false);
@@ -183,23 +247,28 @@ export default function AdminPage() {
   };
 
   const handleDeleteProduct = async (id) => {
-    if (!confirm("Are you sure you want to delete this product?")) return;
+    const previousProducts = adminProducts;
+    removeAdminProduct(id);
     try {
       await productsApi.remove(id, adminSecret);
       setNotice({ status: "success", message: "Product removed successfully." });
-      fetchData();
     } catch (err) {
+      replaceAdminProducts(previousProducts);
       setNotice({ status: "error", message: "Could not remove the product." });
     }
   };
 
+  const requestDeleteProduct = (product) => setDeleteTarget(product);
+
   // Order Status Updates
   const handleUpdateOrderStatus = async (orderId, newStatus) => {
+    const previousOrders = adminOrders;
+    updateAdminOrder(orderId, { status: newStatus });
     try {
       await ordersApi.updateStatus(orderId, newStatus, adminSecret);
       setNotice({ status: "success", message: "Order status updated." });
-      fetchData();
     } catch (err) {
+      useBakeryStore.getState().replaceAdminOrders(previousOrders);
       setNotice({ status: "error", message: "Could not update the order status." });
     }
   };
@@ -268,7 +337,7 @@ export default function AdminPage() {
 
         <div className="flex items-center gap-3">
           <button
-            onClick={fetchData}
+            onClick={() => fetchData(true)}
             disabled={loading}
             className="flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#DBE4EA] bg-[#F8F3EE] px-4 py-2 text-sm font-bold text-[#7C5B5E] transition-colors hover:bg-[#DBE4EA]"
           >
@@ -295,7 +364,7 @@ export default function AdminPage() {
           }`}
         >
           <ShoppingBag className="size-5" />
-          Orders ({orders.length})
+          Orders ({adminOrders.length})
         </button>
 
         <button
@@ -307,20 +376,20 @@ export default function AdminPage() {
           }`}
         >
           <Package className="size-5" />
-          Products ({products.length})
+          Products ({adminProducts.length})
         </button>
       </div>
 
       {/* ORDERS TAB */}
       {activeTab === "orders" && (
         <div className="space-y-4">
-          {orders.length === 0 ? (
+          {adminOrders.length === 0 ? (
             <div className="rounded-2xl border-2 border-dashed border-[#DBE4EA] py-16 text-center text-[#7C5B5E]/60">
               No orders found.
             </div>
           ) : (
             <div className="grid gap-4">
-              {orders.map((order) => {
+              {adminOrders.map((order) => {
                 const statusColors = {
                   placed: "bg-amber-100 text-amber-800 border-amber-300",
                   preparing: "bg-blue-100 text-blue-800 border-blue-300",
@@ -364,8 +433,7 @@ export default function AdminPage() {
                             key={idx}
                             className="rounded-lg bg-[#F8F3EE] px-3 py-1 text-xs font-bold text-[#7C5B5E]"
                           >
-                            {item.product_id} ×{" "}
-                            {item.quantity}
+                            {item.product?.name || item.product_id} × {item.quantity}
                           </div>
                         ))}
                       </div>
@@ -414,7 +482,7 @@ export default function AdminPage() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
+            {adminProducts.map((product) => (
               <div
                 key={product.id}
                 className="flex flex-col justify-between rounded-2xl border-2 border-[#DBE4EA] bg-[#FDFDFD] p-5 shadow-sm"
@@ -474,7 +542,7 @@ export default function AdminPage() {
                       <Edit3 className="size-3.5" /> Edit
                     </button>
                     <button
-                      onClick={() => handleDeleteProduct(product.id)}
+                      onClick={() => requestDeleteProduct(product)}
                       className="cursor-pointer rounded-full border-2 border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-100"
                     >
                       <Trash2 className="size-3.5" />
@@ -654,6 +722,37 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+      >
+        <DialogContent>
+          <DialogTitle>Delete product?</DialogTitle>
+          <p className="text-sm text-[#7C5B5E]/70">
+            This will remove {deleteTarget?.name || "this product"} from the menu.
+          </p>
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={() => setDeleteTarget(null)}
+              className="rounded-full border-2 border-[#DBE4EA] px-4 py-2 text-sm font-bold"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const id = deleteTarget?.id;
+                setDeleteTarget(null);
+                if (id) handleDeleteProduct(id);
+              }}
+              className="rounded-full bg-red-600 px-4 py-2 text-sm font-bold text-white"
+            >
+              Delete
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <StatusToast status={notice?.status} message={notice?.message} />
     </div>
   );

@@ -1,22 +1,19 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { useEffect } from "react";
+import { useToast } from "./use-toast";
 
 export default function StatusToast({ status, message }) {
-  if (!status || !message) return null;
+  const { toast } = useToast();
 
-  const success = status === "success";
-  const Icon = success ? Check : X;
+  useEffect(() => {
+    if (!status || !message) return;
+    toast({
+      title: status === "success" ? "Success" : "Something went wrong",
+      description: message,
+      variant: status === "success" ? "default" : "destructive",
+    });
+  }, [message, status, toast]);
 
-  return (
-    <div
-      role="status"
-      className={`fixed bottom-6 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-3 text-sm font-bold text-white shadow-lg ${
-        success ? "bg-emerald-600" : "bg-red-600"
-      }`}
-    >
-      <Icon className="size-4" />
-      {message}
-    </div>
-  );
+  return null;
 }

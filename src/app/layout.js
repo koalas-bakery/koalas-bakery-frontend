@@ -1,6 +1,9 @@
 import { Geist, Geist_Mono, DynaPuff, Fredoka } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
+import { ToastProviderState } from "@/components/ui/use-toast";
+import { ToastProvider } from "@/components/ui/toast";
+import Toaster from "@/components/ui/Toaster";
 
 
 const dynaPuff = DynaPuff({
@@ -36,8 +39,13 @@ export default function RootLayout({ children }) {
       className={`${dynaPuff.variable} ${fredoka.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Navbar />
-        {children}
+        <ToastProvider>
+          <ToastProviderState>
+            <Navbar />
+            {children}
+            <Toaster />
+          </ToastProviderState>
+        </ToastProvider>
       </body>
     </html>
   );

@@ -5,17 +5,18 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
-import { useCartStore } from "../home/Cart";
 import { ordersApi } from "@/lib/api";
 import StatusToast from "@/components/ui/StatusToast";
+import { useCartStore } from "../home/Cart";
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, clearCart } = useCartStore();
+  const { items, clearCart, isHydrated } = useCartStore();
 
   const [form, setForm] = useState({
     customerName: "",
     phone: "",
+    email: "",
     address: "",
   });
   const [loading, setLoading] = useState(false);
@@ -28,33 +29,95 @@ export default function CheckoutPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (items.length === 0) return;
+    if (!isHydrated || items.length === 0) {
+      setNotice({ status: "error", message: "Your cart is empty." });
+      return;
+    }
+
+    const customerName = form.customerName.trim();
+    const phone = form.phone.trim();
+    const email = form.email.trim();
+    const address = form.address.trim();
+
+    if (!customerName || customerName.length < 3) {
+      setNotice({ status: "error", message: "Please enter your full name." });
+      return;
+    }
+
+    if (!/^\+923\d{9}$/.test(phone)) {
+      setNotice({ status: "error", message: "Enter a valid Pakistani phone number." });
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setNotice({ status: "error", message: "Please enter a valid email address." });
+      return;
+    }
+
+    if (!address || address.length < 5) {
+      setNotice({ status: "error", message: "Please enter a valid delivery address." });
+      return;
+    }
+
+    const normalizedItems = items.reduce((accumulator, item) => {
+      const productId = item.id;
+      const size = typeof item.size === "string" && item.size.trim() ? item.size.trim() : null;
+      const quantity = Number(item.quantity) > 0 ? Number(item.quantity) : 0;
+      const key = `${productId}-${size ?? ""}`;
+      const existing = accumulator.get(key);
+
+      if (existing) {
+        existing.quantity += quantity;
+        return accumulator;
+      }
+
+      accumulator.set(key, {
+        productId,
+        size,
+        quantity,
+      });
+      return accumulator;
+    }, new Map());
+
+    const unavailableItem = items.find((item) => {
+      const stock = Number.isInteger(item.stock) ? item.stock : Infinity;
+      const limit = Number.isInteger(item.max_purchasable_limit)
+        ? item.max_purchasable_limit
+        : Infinity;
+      return item.quantity > stock || item.quantity > limit;
+    });
+    if (unavailableItem) {
+      setNotice({
+        status: "error",
+        message: `${unavailableItem.name} is no longer available in that quantity.`,
+      });
+      return;
+    }
 
     setLoading(true);
 
     try {
-      await ordersApi.create({
-      customer_name: form.customerName,
-      phone: form.phone,
-      address: form.address,
-      products: items.map((item) => ({
-        productId: item.id,
-        size: item.size,
-        quantity: item.quantity,
-      })),
+      const result = await ordersApi.create({
+        customer_name: customerName,
+        phone,
+        email,
+        address,
+        products: [...normalizedItems.values()],
       });
 
       clearCart();
       setNotice({ status: "success", message: "Order placed successfully." });
+      const orderId = result?.order_number || result?.id || "";
       setTimeout(
         () =>
           router.push(
-            `/orders?customer_name=${encodeURIComponent(form.customerName)}&phone=${encodeURIComponent(form.phone)}`,
+            `/track?order_id=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(phone)}&email=${encodeURIComponent(email)}`,
           ),
         700,
       );
     } catch (err) {
-      setNotice({ status: "error", message: "Order could not be placed." });
+      const message = err?.message || "Order could not be placed.";
+      setNotice({ status: "error", message });
     } finally {
       setLoading(false);
     }
@@ -99,6 +162,14 @@ export default function CheckoutPage() {
                 placeholder="Phone Number"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                className="w-full rounded-xl border-2 border-[#DBE4EA]/50 bg-white px-4 py-3 text-[#7C5B5E] outline-none focus:border-[#FF8370]"
+              />
+              <input
+                required
+                type="email"
+                placeholder="Email Address"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
                 className="w-full rounded-xl border-2 border-[#DBE4EA]/50 bg-white px-4 py-3 text-[#7C5B5E] outline-none focus:border-[#FF8370]"
               />
               <textarea
@@ -148,7 +219,7 @@ export default function CheckoutPage() {
 
               <Button
                 type="submit"
-                disabled={loading || items.length === 0}
+                disabled={loading || !isHydrated || items.length === 0}
                 className="w-full cursor-pointer rounded-full bg-[#FF7E6B] px-6 py-6 text-lg font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#FF7E6B] disabled:opacity-50"
               >
                 {loading ? "Processing..." : "Confirm Order"}

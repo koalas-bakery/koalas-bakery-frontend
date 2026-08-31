@@ -39,7 +39,7 @@ export default function Features() {
       id="features"
     >
       {/* Centered Receipt Paper Slip (Creamish-Whitish, Max 656px Width, Drop Shadow) */}
-      <div className="relative mx-auto max-w-[656px] bg-[#FDFDFD] px-6 py-8 sm:px-10 sm:py-10 shadow-xl">
+      <div className="relative mx-auto max-w-[656px] bg-[#FDFDFD] px-6 py-8 sm:px-10 sm:py-10 shadow-2xl">
         {/* Top Dashed Line (5px inside top edge - doubled dash length) */}
         <div className="absolute top-[5px] left-0 w-full h-[1px] pointer-events-none z-10 overflow-hidden">
           <svg className="w-full h-full">
@@ -80,9 +80,9 @@ export default function Features() {
         {/* Receipt Header (Monospace Receipt Metadata) */}
         <div className="flex flex-col items-center text-center font-mono text-[#7C5B5E]">
           <span className="text-xs font-bold tracking-widest uppercase opacity-60">
-            *** KOALA'S BAKERY ***
+            *** KOALA&apos;S BAKERY ***
           </span>
-          <h2 className="mt-1 text-2xl font-dynapuff font-semibold sm:text-3xl text-[#7C5B5E]">
+          <h2 className="mt-1 text-2xl font-mono opacity-75 font-bold sm:text-3xl text-[#7C5B5E]">
             OUR PROMISE & FEATURES
           </h2>
           <div className="mt-2 flex w-full max-w-xs justify-between text-[11px] font-semibold opacity-70">

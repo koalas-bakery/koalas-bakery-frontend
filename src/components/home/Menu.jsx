@@ -1,4 +1,3 @@
-// Menu.jsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -6,133 +5,74 @@ import Image from "next/image";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import { useCartStore } from "./Cart";
-import { productsApi } from "@/lib/api";
+import { useBakeryStore } from "@/store/useBakeryStore";
+import { useUiStore } from "@/store/useUiStore";
+import { Sparkles } from "lucide-react";
 
-const menuItems = [
-  {
-    id: 1,
-    type: "cake",
-    name: "Classic Brownies",
-    description:
-      "Rich, fudgy brownies generously drizzled with extra premium chocolate syrup. A gooey delight perfect for sweet cravings.",
-    price: 1500,
-    size: null,
-    baseQuantity: 6,
-    image: "/products/brownies.avif",
-  },
-  {
-    id: 2,
-    type: "cake",
-    name: "Chocolate Chip Cookies",
-    description:
-      "Classic golden-baked cookies loaded with semi-sweet chocolate chips. Crispy on the edges with a perfectly chewy center.",
-    price: 500,
-    size: null,
-    baseQuantity: 5,
-    image: "/products/chocolate-chip-cookies.avif",
-  },
-  {
-    id: 3,
-    type: "cookie",
-    name: "Double Chocolate Cookies",
-    description:
-      "Decadent dark chocolate chip cookies baked with a molten, rich chocolate fudge center that melts in your mouth.",
-    price: 700,
-    size: null,
-    baseQuantity: 5,
-    image: "/products/double-chocolate-cookies.avif",
-  },
-  {
-    id: 4,
-    type: "cookie",
-    name: "Double Chocolate Oreo Cookies",
-    description:
-      "Decadent chocolate cookies stuffed with crushed Oreos for an ultimate crunch.",
-    price: 600,
-    size: null,
-    baseQuantity: 5,
-    image: "/products/double-chocolate-oreo-cookies.avif",
-  },
-  {
-    id: 5,
-    type: "muffin",
-    name: "Classic Muffins",
-    description:
-      "Soft, fluffy vanilla bakery muffins crowned with freshly roasted, crushed pistachios for the perfect crunch.",
-    price: 500,
-    size: null,
-    baseQuantity: 4,
-    image: "/products/classic-muffins.avif",
-  },
-  {
-    id: 6,
-    type: "muffin",
-    name: "Double Chocolate Muffins",
-    description:
-      "Double chocolate sponge muffins stuffed with a rich, gooey chocolate ganache center.",
-    price: 700,
-    size: null,
-    baseQuantity: 4,
-    image: "/products/double-chocolate-muffins.avif",
-  },
-  {
-    id: 7,
-    type: "cake",
-    name: "Oreo Delight",
-    description:
-      "A rich, moist cake layered with signature cream and overloaded with Oreo chunks.",
-    price: 2000,
-    baseQuantity: 1,
-    size: "1lb Cake",
-    image: "/products/oreo-delight.avif",
-  },
-  {
-    id: 8,
-    type: "cake",
-    name: "Koala's Cocoa Hug",
-    description:
-      "Our signature cocoa cake, delivering the warmest, richest chocolate experience.",
-    price: 2200,
-    baseQuantity: 1,
-    size: "1lb Cake",
-    image: "/products/cocoa-hug.avif",
-  },
-];
+export default function Menu({ initialProducts = [] }) {
+  const products = useBakeryStore((state) => state.products);
+  const productLoaded = useBakeryStore((state) => state.productLoaded);
+  const productLoading = useBakeryStore((state) => state.productLoading);
+  const fetchProducts = useBakeryStore((state) => state.fetchProducts);
+  const fetchProductDetail = useBakeryStore(
+    (state) => state.fetchProductDetail,
+  );
+  const productMap = useBakeryStore((state) => state.productMap);
+  const setProducts = useBakeryStore((state) => state.setProducts);
+  const selectedItem = useUiStore((state) => state.selectedProduct);
+  const openProduct = useUiStore((state) => state.openProduct);
+  const closeProduct = useUiStore((state) => state.closeProduct);
 
-export default function Menu() {
-  const [products, setProducts] = useState(menuItems);
-  const [selectedItem, setSelectedItem] = useState(null);
   const [selectedSize, setSelectedSize] = useState("1lb");
+  const [selectedType, setSelectedType] = useState("All");
   const [error, setError] = useState("");
   const addToCart = useCartStore((state) => state.addToCart);
 
   useEffect(() => {
-    productsApi
-      .list()
-      .then((data) => {
-        setProducts(
-          data.map((product) => ({
-            ...product,
-            image: product.image_url,
-            size: Array.isArray(product.size) ? product.size[0] : product.size,
-          })),
-        );
-      })
-      .catch(() => setError("The menu is temporarily unavailable."));
-  }, []);
+    if (initialProducts?.length && !productLoaded) {
+      setProducts(initialProducts);
+      return;
+    }
+
+    if (productLoaded || productLoading) return;
+
+    fetchProducts().catch(() => {
+      setError("The menu is temporarily unavailable.");
+    });
+  }, [
+    fetchProducts,
+    initialProducts,
+    productLoaded,
+    productLoading,
+    setProducts,
+  ]);
+
+  // Dynamically extract unique product types
+  const types = [
+    "All",
+    ...Array.from(new Set(products.map((item) => item.type).filter(Boolean))),
+  ];
+
+  // Replace your existing `const displayProducts = products;` with this:
+  const displayProducts =
+    selectedType === "All"
+      ? products
+      : products.filter((item) => item.type === selectedType);
 
   const selectProduct = async (product) => {
-    setSelectedItem(product);
+    const cachedProduct = productMap[product.id] || product;
+    openProduct(cachedProduct);
+
     try {
-      const details = await productsApi.getFull(product.id);
-      setSelectedItem((current) => (current ? { ...current, ...details } : current));
+      const details = await fetchProductDetail(product.id);
+      openProduct({ ...cachedProduct, ...details });
     } catch {
       setError("This product is temporarily unavailable.");
     }
   };
 
   const closeModal = () => {
-    setSelectedItem(null);
+    closeProduct();
     setSelectedSize("1lb");
   };
 
@@ -151,24 +91,59 @@ export default function Menu() {
   };
 
   return (
-    <section className="relative w-full bg-[#FDFDFD] px-6 py-24" id="menu">
+    <section className="relative w-full bg-[#FFF7E9] px-6 py-24" id="menu">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-12 text-center">
-          <h2 className="font-display text-3xl font-bold text-[#7C5B5E] md:text-4xl">
-            Our Menu
+        <div className="text-center">
+          {/* Dynamic Title */}
+          <h2 className="font-dynapuff text-3xl font-semibold text-[#5D2B1C] md:text-5xl capitalize">
+            Our Signature Treats
           </h2>
-        </div>
-        {error && <p className="mb-6 text-center font-semibold text-red-600">{error}</p>}
 
-        <div className="grid grid-cols-2 gap-4 sm:gap-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-        {products.map((item) => (
+          <div className="flex items-center justify-center gap-2 mt-6">
+            <p className="text-[#A45B3D] font-fredoka font-medium text-base">
+              Best you'll ever have!
+            </p>
+            <Sparkles className="size-5 text-[#E2944B]" />
+          </div>
+
+          {/* Product Type Options List */}
+          {types.length > 1 && (
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+              {types.map((type) => (
+                <button
+                  key={type}
+                  onClick={() => setSelectedType(type)}
+                  className={`rounded-full px-5 py-2 text-base font-fredoka font-semibold capitalize transition-all cursor-pointer ${
+                    selectedType === type
+                      ? "bg-[#E2944B] text-white"
+                      : " text-[#7C5B5E]"
+                  }`}
+                >
+                  {type}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        {error && (
+          <p className="mb-6 text-center font-semibold text-red-600">{error}</p>
+        )}
+
+        {productLoading && displayProducts.length === 0 && (
+          <p className="text-center font-semibold text-[#7C5B5E]">
+            Loading menu...
+          </p>
+        )}
+
+        <div className="grid grid-cols-2 gap-4 sm:gap-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 mt-20">
+          {displayProducts.map((item) => (
             <div
               key={item.id}
               onClick={() => selectProduct(item)}
-              className="group cursor-pointer flex flex-col overflow-hidden rounded-3xl bg-[#F8F3EE] transition-all duration-200 hover:-translate-y-1 shadow-sm"
+              className="group flex flex-col overflow-hidden transition-all duration-200"
             >
-              <div className="relative aspect-square md:aspect-[4/5] w-full bg-[#DBE4EA]/50 overflow-hidden">
-                <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-[#7C5B5E]/40 group-hover:scale-105 transition-transform duration-300">
+              <div className="relative aspect-square md:aspect-[4/5] w-full bg-[#DBE4EA]/50 overflow-hidden rounded-4xl">
+                <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-[#7C5B5E]/40 hover:scale-105 transition-transform duration-300">
                   [ Image: {item.name} ]
                 </div>
                 <Image
@@ -181,10 +156,10 @@ export default function Menu() {
 
               {/* Reduced padding and responsive text sizes for 2-col mobile screens */}
               <div className="flex flex-1 flex-col p-3 sm:p-5 text-center">
-                <h3 className="font-display text-sm sm:text-lg font-bold text-[#7C5B5E] leading-tight">
+                <h3 className="font-dynapuff text-sm sm:text-xl font-medium text-[#5D2B1C] leading-tight">
                   {item.name}
                 </h3>
-                <p className="mt-auto pt-2 sm:pt-4 text-sm sm:text-lg font-bold text-[#FF8370]">
+                <p className="mt-auto pt-2 sm:pt-4 text-sm sm:text-lg font-fredoka font-semibold text-[#E2944B]">
                   Rs. {item.price.toFixed(2)}
                 </p>
               </div>

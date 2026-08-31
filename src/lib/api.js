@@ -57,13 +57,8 @@ export const productsApi = {
   list: () => request("/api/products"),
   get: (id) => request(`/api/products/${id}`),
   getFull: async (id) => {
-    const [summaries, details] = await Promise.all([
-      request("/api/products"),
-      request(`/api/products/${id}`),
-    ]);
-    const summary = summaries.find((product) => product.id === id);
-    if (!summary) throw new ApiError("Product not found.", 404);
-    return { ...summary, ...details };
+    const details = await request(`/api/products/${id}`);
+    return details;
   },
   create: (product, secret) =>
     request("/api/products", {
@@ -87,10 +82,20 @@ export const productsApi = {
 export const ordersApi = {
   listAll: (secret) =>
     request("/api/orders/all", { headers: adminHeaders(secret) }),
-  listForCustomer: (customerName, phone) =>
-    request(
-      `/api/orders?customer_name=${encodeURIComponent(customerName)}&phone=${encodeURIComponent(phone)}`,
-    ),
+  listForCustomer: (orderId, phone, email) =>
+    request("/api/orders/lookup", {
+      method: "POST",
+      body: JSON.stringify({
+        order_id: orderId,
+        phone,
+        email,
+      }),
+    }),
+  track: ({ order_id, phone, email }) =>
+    request("/api/orders/lookup", {
+      method: "POST",
+      body: JSON.stringify({ order_id, phone, email }),
+    }),
   create: (order) =>
     request("/api/orders", {
       method: "POST",

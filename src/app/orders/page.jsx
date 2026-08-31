@@ -1,10 +1,5 @@
-import OrderStatusPage from "@/components/orders/Orders";
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-export default function Orders() {
-  return (
-    <Suspense fallback={<div className="min-h-screen" />}>
-      <OrderStatusPage />
-    </Suspense>
-  );
+export default function OrdersRedirectPage() {
+  redirect("/track");
 }
