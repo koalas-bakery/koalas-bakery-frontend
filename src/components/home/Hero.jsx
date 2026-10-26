@@ -3,51 +3,89 @@ import Image from "next/image";
 
 export default function Hero() {
   return (
-    <section className="relative flex min-h-[calc(100svh-5rem)] w-full flex-col-reverse lg:flex-row bg-[#FFF7E9]">
-      {/* --- Text Section (Bottom Overlap on Mobile, Left 45% on Desktop) --- */}
-      <div className="relative z-10 -mt-10 flex w-full flex-col justify-center bg-[#FFF7E9] px-6 py-10 sm:px-12 lg:mt-0 lg:w-[45%] lg:px-0 lg:py-0">
-        <div className="mx-auto w-full max-w-lg lg:pl-7">
-          <p className="font-fredoka text-sm lg:text-base tracking-[0.7px] font-semibold text-[#5D2B1C]">
-            SMALL BATCH GOODNESS
-          </p>
+    <section className="relative isolate min-h-screen w-full overflow-hidden bg-[#C8E5E8]">
+      {/* Decorative Image */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        {/* Mobile Background: Only downloads if sm:hidden matches */}
+        <Image
+          src="/hero-phone.webp"
+          alt=""
+          aria-hidden="true"
+          fill
+          sizes="(max-width: 640px) 100vw, 1px"
+          quality={85}
+          className="object-cover object-center sm:hidden"
+        />
 
-          <h1 className="mt-5 font-dynapuff font-bold text-4xl sm:text-5xl lg:text-6xl xl:text-7xl tracking-[-1px] leading-[1.03em] text-[#5D2B1C]">
-            Freshly Baked, Made with Love.
+        {/* Tablet Background: Only downloads between sm and lg breakpoints */}
+        <Image
+          src="/hero-tablet.webp"
+          alt=""
+          aria-hidden="true"
+          fill
+          sizes="(min-width: 640px) and (max-width: 1024px) 100vw, 1px"
+          quality={85}
+          className="object-cover object-center hidden sm:block lg:hidden"
+        />
+
+        {/* Desktop: Only downloads on screens >= lg */}
+        <div className="absolute inset-y-0 right-0 hidden lg:block w-[55%]">
+          <Image
+            src="/hero-desktop.webp"
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes="(min-width: 1024px) 55vw, 1px"
+            quality={90}
+            className="object-cover object-left"
+          />
+        </div>
+      </div>
+
+      {/* Text Section */}
+      <div className="relative z-10 flex min-h-screen w-full flex-col justify-center items-center sm:items-start px-5 py-10 sm:px-16 md:px-16 lg:px-30">
+        <div className="w-full xs:w-sm lg:w-md text-left">
+          {/* Eyebrow */}
+          <div className="inline-flex items-center rounded-full bg-white px-4 py-1.5">
+            <p className="font-fredoka text-xs font-bold tracking-[0.8px] text-[#3E2723] lg:text-sm">
+              SMALL BATCH GOODNESS
+            </p>
+          </div>
+
+          {/* Headline */}
+          <h1 className="mt-4 font-dynapuff font-bold leading-[1.05] tracking-[-1px] text-[#3E2723] text-5xl sm:text-[52px] md:text-[55px] lg:text-6xl xl:text-7xl">
+            Freshly <br className="hidden sm:block" />
+            Baked, Made with Love.
           </h1>
 
-          <p className="mt-7 text-base lg:text-xl font-fredoka font-medium leading-[1.45em] text-[#7D5142]/90">
+          {/* Description */}
+          <p className="mt-5 font-fredoka text-base font-medium leading-[1.45] text-[#3E2723]/90 lg:text-xl">
             Soft, chunky, chocolatey treats made to make your afternoon a little
             happier.
           </p>
 
-          <div className="mt-7">
+          {/* CTA */}
+          <div className="mt-5 lg:mt-7">
             <a
               href="#menu"
-              className="group inline-flex items-center gap-2 font-fredoka font-bold rounded-3xl bg-[#FFCB59] px-8 py-4 text-lg text-[#552C1E] transition-all duration-300 cursor-pointer"
+              className="group inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl md:rounded-3xl bg-[#3E2723] px-6 py-4 sm:px-8 font-fredoka text-sm md:text-base lg:text-lg font-medium sm:font-semibold text-white transition-all duration-300 hover:shadow-[0_0_15px_rgba(62,39,35,0.2)]"
             >
               Explore our menu
-              <ArrowDown className="size-5 stroke-3 transition-transform duration-300 group-hover:translate-y-0.5" />
+              <ArrowDown
+                className="size-4 sm:size-5 transition-transform duration-300 group-hover:translate-y-0.5"
+                strokeWidth={3}
+              />
             </a>
           </div>
 
-          <div className="flex items-center gap-2 mt-6">
-            <Sparkles className="size-5 text-[#E2944B]" />
-            <p className="text-[#A45B3D] font-fredoka font-medium text-base">
+          {/* Bottom Note */}
+          <div className="mt-6 flex items-center gap-2">
+            <Sparkles className="size-5 shrink-0 text-[#3E2723]" />
+            <p className="font-fredoka text-sm font-semibold text-[#3E2723] sm:text-base">
               Warm from our ovens, every day.
             </p>
           </div>
         </div>
-      </div>
-
-      {/* --- Image Section (Top on Mobile, Right 55% on Desktop) --- */}
-      <div className="relative h-[42vh] min-h-[300px] w-full lg:h-auto lg:min-h-full lg:w-[55%]">
-        <Image
-          src="/chatgtt-peach.png"
-          alt="Freshly baked artisan cookies"
-          fill
-          priority
-          className="object-cover object-right"
-        />
       </div>
     </section>
   );

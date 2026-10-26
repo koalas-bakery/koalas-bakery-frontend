@@ -1,207 +1,77 @@
-import Image from "next/image";
+const promisesData = [
+  {
+    title: "Chunky, not perfect",
+    description: "Rough cookies, fudgy brownies, and generous muffins",
 
-function FeatureCard({ title, description, icon, isLargeIcon }) {
-  return (
-    <div className="group relative flex w-full flex-row items-center justify-start rounded-2xl border border-[#7C5B5E]/15 p-3 sm:p-4 text-left font-fredoka transition-all duration-200 hover:-translate-y-0.5 cursor-default">
-      {/* Icon Container (Scales up cleanly on md+) */}
-      {icon && (
-        <div className="mr-3 sm:mr-4 flex h-11 w-11 sm:h-12 sm:w-12 md:h-14 md:w-14 shrink-0 items-center justify-center rounded-xl border border-[#7C5B5E]/10 p-2 sm:p-2.5">
-          <Image
-            src={icon}
-            alt={title}
-            width={40}
-            height={40}
-            className={`h-auto w-6 sm:w-7 md:w-8 object-contain transition-all ${
-              isLargeIcon ? "scale-110" : ""
-            }`}
-          />
-        </div>
-      )}
+    pic: "/svgs/cookie.svg",
+  },
+  {
+    title: "Same Day Delivery",
+    description: "Warm, fresh treats delivered right to your door in hours.",
 
-      {/* Text Container (Dynamic responsive typography) */}
-      <div className="flex flex-col">
-        <h3 className="text-sm sm:text-base font-semibold text-[#7C5B5E]">
-          {title}
-        </h3>
+    pic: "/svgs/truck.svg",
+    isLargeIcon: true,
+  },
+  {
+    title: "Quality Ingredients",
+    description: "Real butter, premium cocoa, nothing weird.",
 
-        <p className="mt-0.5 text-xs xl:text-sm font-medium leading-snug text-[#7C5B5E]/75">
-          {description}
-        </p>
-      </div>
-    </div>
-  );
-}
+    pic: "/svgs/wheat.svg",
+    isSmallIcon: true,
+  },
+];
 
 export default function Features() {
   return (
-    <section
-      className="relative z-10 px-4 py-16 sm:px-6 bg-[#F2AFC3]"
-      id="features"
-    >
-      {/* Centered Receipt Paper Slip (Creamish-Whitish, Max 656px Width, Drop Shadow) */}
-      <div className="relative mx-auto max-w-[656px] bg-[#FDFDFD] px-6 py-8 sm:px-10 sm:py-10 shadow-2xl">
-        {/* Top Dashed Line (5px inside top edge - doubled dash length) */}
-        <div className="absolute top-[5px] left-0 w-full h-[1px] pointer-events-none z-10 overflow-hidden">
-          <svg className="w-full h-full">
-            <line
-              x1="0"
-              y1="0.5"
-              x2="100%"
-              y2="0.5"
-              stroke="#7C5B5E"
-              strokeOpacity="0.3"
-              strokeWidth="1"
-              strokeDasharray="8 4"
-            />
-          </svg>
-        </div>
-        {/* Top Scalloped Perforated Edge */}
-        <div className="absolute left-0 top-[1px] w-full h-3 -translate-y-full pointer-events-none overflow-hidden">
-          <svg className="w-full h-full">
-            <defs>
-              <pattern
-                id="scallop-cutout-top"
-                x="0"
-                y="0"
-                width="16"
-                height="12"
-                patternUnits="userSpaceOnUse"
+    <section className="w-full bg-[#F8D5DD] py-12 px-6 md:px-12 text-[#3E2723] font-fredoka">
+      <div className="mx-auto max-w-5xl flex flex-col items-center mt-5 mda:mt-16">
+        {/* Pill Badge */}
+        <p className="inline-flex items-center rounded-full bg-white px-4 py-1.5 font-fredoka text-xs lg:text-sm tracking-[0.8px] font-bold text-[#3E2723]">
+          OUR LITTLE PROMISES
+        </p>
+
+        {/* Main Heading */}
+        <h1 className="mt-5 font-dynapuff font-bold text-4xl sm:text-5xl lg:text-6xl tracking-[-1px] leading-[1.05em] text-bakery-darkest text-center">
+          Why You'll Love
+          <br />
+          Our Goodies.
+        </h1>
+
+        {/* 3-Column Grid Layout */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12 w-full max-w-4xl mt-10 sm:mt-16">
+          {promisesData.map((item, index) => {
+            return (
+              <div
+                key={index}
+                className="flex flex-col items-center justify-center text-lefta"
               >
-                <path
-                  d="M 0,0 L 3,0 A 5,5 0 0,0 13,0 L 16,0 L 16,12 L 0,12 Z"
-                  fill="#FDFDFD"
-                />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#scallop-cutout-top)" />
-          </svg>
-        </div>
+                {/* Circular Icon Container */}
+                <div className="w-14 h-14 rounded-full bg-[#fff] flex items-center justify-center mb-4 sm:mb-6 text-[#3E2723]">
+                  <img
+                    src={item.pic}
+                    alt={item.title}
+                    className={`h-auto w-7 sm:w-7 md:w-8 object-contain ${
+                      item.isSmallIcon
+                        ? "scale-95"
+                        : item.isLargeIcon
+                          ? "scale-110"
+                          : ""
+                    }`}
+                  />
+                </div>
 
-        {/* Receipt Header (Monospace Receipt Metadata) */}
-        <div className="flex flex-col items-center text-center font-mono text-[#7C5B5E]">
-          <span className="text-xs font-bold tracking-widest uppercase opacity-60">
-            *** KOALA&apos;S BAKERY ***
-          </span>
-          <h2 className="mt-1 text-2xl font-mono opacity-75 font-bold sm:text-3xl text-[#7C5B5E]">
-            OUR PROMISE & FEATURES
-          </h2>
-          <div className="mt-2 flex w-full max-w-xs justify-between text-[11px] font-semibold opacity-70">
-            <span>ORDER: KB-0828-A7F2</span>
-            <span>FRESH DAILY</span>
-          </div>
+                {/* Promise Title */}
+                <h3 className="font-dynapuff text-lg sm:text-xl font-bold text-[#3E2723] mb-3">
+                  {item.title}
+                </h3>
 
-          {/* Receipt Dashed Line */}
-          <div className="my-4 w-full border-b-2 border-dashed border-[#7C5B5E]/30" />
-        </div>
-
-        {/* Feature Cards Grid (2x2 Layout to match image, max 656px compatible) */}
-        <div className="my-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-          <FeatureCard
-            title="Same Day Delivery"
-            description="Warm, fresh treats delivered right to your door in hours."
-            icon="/svgs/truck.svg"
-            isLargeIcon
-          />
-
-          <FeatureCard
-            title="Freshly Baked"
-            description="Baked in small batches every morning with zero preservatives."
-            icon="/svgs/cookie.svg"
-          />
-
-          <FeatureCard
-            title="Quality Ingredients"
-            description="Made with real butter, organic flour, and premium cocoa."
-            icon="/svgs/wheat.svg"
-          />
-
-          <FeatureCard
-            title="Customer Happiness"
-            description="Loved by thousands with a 100% satisfaction guarantee."
-            icon="/svgs/happy.svg"
-          />
-        </div>
-
-        {/* Receipt Footer */}
-        <div className="mt-6 flex flex-col items-center text-center font-mono text-[#7C5B5E]">
-          <div className="mb-4 w-full border-b-2 border-dashed border-[#7C5B5E]/30" />
-
-          <div className="flex w-full max-w-sm justify-between text-xs font-bold tracking-wider">
-            <span>TOTAL QUALITY:</span>
-            <span>100% GUARANTEED</span>
-          </div>
-
-          <p className="mt-4 text-[11px] tracking-widest uppercase opacity-60">
-            *** THANK YOU FOR BAKING WITH US ***
-          </p>
-
-          {/* Simulated Barcode */}
-          <div className="mt-3 flex h-8 w-48 items-center justify-between opacity-40">
-            <span className="h-full w-0.5 bg-[#7C5B5E]" />
-            <span className="h-full w-1 bg-[#7C5B5E]" />
-            <span className="h-full w-0.5 bg-[#7C5B5E]" />
-            <span className="h-full w-1.5 bg-[#7C5B5E]" />
-            <span className="h-full w-0.5 bg-[#7C5B5E]" />
-            <span className="h-full w-2 bg-[#7C5B5E]" />
-            <span className="h-full w-1 bg-[#7C5B5E]" />
-            <span className="h-full w-0.5 bg-[#7C5B5E]" />
-            <span className="h-full w-1.5 bg-[#7C5B5E]" />
-            <span className="h-full w-0.5 bg-[#7C5B5E]" />
-            <span className="h-full w-1 bg-[#7C5B5E]" />
-            <span className="h-full w-2 bg-[#7C5B5E]" />
-            <span className="h-full w-0.5 bg-[#7C5B5E]" />
-            <span className="h-full w-1 bg-[#7C5B5E]" />
-            <span className="h-full w-1.5 bg-[#7C5B5E]" />
-            <span className="h-full w-0.5 bg-[#7C5B5E]" />
-            <span className="h-full w-2 bg-[#7C5B5E]" />
-            <span className="h-full w-1 bg-[#7C5B5E]" />
-            <span className="h-full w-0.5 bg-[#7C5B5E]" />
-            <span className="h-full w-1.5 bg-[#7C5B5E]" />
-            <span className="h-full w-0.5 bg-[#7C5B5E]" />
-            <span className="h-full w-1 bg-[#7C5B5E]" />
-            <span className="h-full w-0.5 bg-[#7C5B5E]" />
-          </div>
-        </div>
-
-        {/* Bottom Scalloped Perforated Edge */}
-        <div className="absolute left-0 bottom-[1px] w-full h-3 translate-y-full pointer-events-none overflow-hidden">
-          <svg className="w-full h-full">
-            <defs>
-              <pattern
-                id="scallop-cutout-bottom"
-                x="0"
-                y="0"
-                width="16"
-                height="12"
-                patternUnits="userSpaceOnUse"
-              >
-                <path
-                  d="M 0,0 L 16,0 L 16,12 L 13,12 A 5,5 0 0,0 3,12 L 0,12 Z"
-                  fill="#FDFDFD"
-                />
-              </pattern>
-            </defs>
-            <rect
-              width="100%"
-              height="100%"
-              fill="url(#scallop-cutout-bottom)"
-            />
-          </svg>
-        </div>
-        {/* Bottom Dashed Line (5px inside bottom edge - doubled dash length) */}
-        <div className="absolute bottom-[5px] left-0 w-full h-[1px] pointer-events-none z-10 overflow-hidden">
-          <svg className="w-full h-full">
-            <line
-              x1="0"
-              y1="0.5"
-              x2="100%"
-              y2="0.5"
-              stroke="#7C5B5E"
-              strokeOpacity="0.3"
-              strokeWidth="1"
-              strokeDasharray="8 4"
-            />
-          </svg>
+                {/* Promise Description */}
+                <p className="text-base sm:text-lg font-medium text-[#3E2723]/90 leading-snug md:leading-normal text-center">
+                  {item.description}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

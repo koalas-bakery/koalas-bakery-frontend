@@ -1,23 +1,36 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 export async function POST(request) {
   const expectedSecret = process.env.REVALIDATION_SECRET;
-  const providedSecret = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  const providedSecret = request.headers.get("authorization");
 
-  if (!expectedSecret || providedSecret !== expectedSecret) {
+  if (!expectedSecret || providedSecret !== `Bearer ${expectedSecret}`) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  let payload;
   try {
-    payload = await request.json();
-  } catch {
-    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+    // Expire the cached product summaries immediately.
+    revalidateTag("product-summaries", {
+      expire: 0,
+    });
+
+    // Invalidate the rendered homepage (HTML + RSC).
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
+
+    return Response.json({
+      success: true,
+      revalidated: "/",
+    });
+  } catch (error) {
+    console.error("Homepage revalidation failed:", error);
+
+    return Response.json(
+      { error: "Cache revalidation failed." },
+      { status: 500 },
+    );
   }
-
-  const path = typeof payload?.path === "string" ? payload.path : "/";
-  revalidateTag("products", "max");
-  revalidatePath(path);
-
-  return Response.json({ revalidated: true, path });
 }

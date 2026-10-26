@@ -1,274 +1,331 @@
 "use client";
 
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import { useEffect } from "react";
 import Image from "next/image";
-import { ShoppingCart, Plus, Minus } from "lucide-react";
-import { Button } from "../ui/button";
+import { ShoppingCart, Plus, Minus, RefreshCw } from "lucide-react";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import { useRouter } from "next/navigation";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "@/components/ui/toast";
+import { useShopStore } from "@/stores/useShopStore";
+import { useEffect, useMemo, useState } from "react";
+import { Spinner } from "../ui/spinner";
 
-export const useCartStore = create(
-  persist(
-    (set) => ({
-      items: [],
-      isHydrated: false,
-      addToCart: (product) =>
-        set((state) => {
-          const existing = state.items.find(
-            (i) => i.id === product.id && i.size === product.size,
-          );
-          const maxAllowed = Math.min(
-            Number.isInteger(product.stock) ? product.stock : Infinity,
-            Number.isInteger(product.max_purchasable_limit)
-              ? product.max_purchasable_limit
-              : product.type === "cake"
-                ? 3
-                : 20,
-          );
+const R2_URL = process.env.NEXT_PUBLIC_R2_URL?.replace(/\/$/, "");
+const lineKey = (productId, variantId) => `${productId}:${variantId}`;
 
-          if (existing) {
-            if (existing.quantity >= maxAllowed)
-              return {
-                ...state,
-                cartError: "This product has reached its purchase limit.",
-              };
+// One initial quote per browser page load, even if this component remounts
+// during client-side navigation. Checkout requests its own fresh quote.
+let initialQuoteStarted = false;
 
-            return {
-              items: state.items.map((i) =>
-                i.id === product.id && i.size === product.size
-                  ? { ...i, quantity: i.quantity + 1 }
-                  : i,
-              ),
-            };
-          }
-          if (maxAllowed < 1)
-            return {
-              ...state,
-              cartError: "This product is currently out of stock.",
-            };
-          return {
-            items: [...state.items, { ...product, quantity: 1 }],
-          };
-        }),
+const messages = {
+  PRODUCT_NOT_FOUND:
+    "Product information is unavailable. Please reopen its product page.",
+  PRODUCT_UNAVAILABLE: "This product is no longer available.",
+  VARIANT_NOT_FOUND: "This product option is no longer available.",
+  VARIANT_UNAVAILABLE: "This product option is no longer available.",
+  OUT_OF_STOCK: "This item is out of stock.",
+  INSUFFICIENT_STOCK: "There isn't enough stock available.",
+  QUANTITY_LIMIT_EXCEEDED: "The maximum purchase limit has been reached.",
+  INVALID_QUANTITY: "Invalid quantity. Please try again.",
+};
 
-      updateQuantity: (id, size, type, action) =>
-        set((state) => {
-          const item = state.items.find(
-            (current) => current.id === id && current.size === size,
-          );
-          const maxAllowed = Math.min(
-            Number.isInteger(item?.stock) ? item.stock : Infinity,
-            Number.isInteger(item?.max_purchasable_limit)
-              ? item.max_purchasable_limit
-              : type === "cake"
-                ? 3
-                : 20,
-          );
-
-          return {
-            items: state.items
-              .map((i) => {
-                if (i.id === id && i.size === size) {
-                  const newQuantity =
-                    action === "increase"
-                      ? Math.min(i.quantity + 1, maxAllowed)
-                      : i.quantity - 1;
-                  return { ...i, quantity: newQuantity };
-                }
-                return i;
-              })
-              .filter((i) => i.quantity > 0),
-          };
-        }),
-      clearCart: () => set({ items: [] }),
-      clearCartError: () => set({ cartError: null }),
-      cartError: null,
-    }),
-    {
-      name: "bakery-cart",
-      skipHydration: true,
-      partialize: (state) => ({ items: state.items }),
-    },
-  ),
-);
+function notifyError(
+  error,
+  fallback = "Couldn't update your cart. Please try again.",
+) {
+  toast.add({ title: messages[error?.code] ?? fallback, type: "error" });
+}
 
 export default function Cart() {
-  const items = useCartStore((state) => state.items);
-  const updateQuantity = useCartStore((state) => state.updateQuantity);
-  const isHydrated = useCartStore((state) => state.isHydrated);
-  const cartError = useCartStore((state) => state.cartError);
-  const clearCartError = useCartStore((state) => state.clearCartError);
   const router = useRouter();
-  const { toast } = useToast();
+  const [isHydrated, setIsHydrated] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const cart = useShopStore((state) => state.cart);
+  const productSummaries = useShopStore((state) => state.productSummaries);
+  const productDetailsById = useShopStore((state) => state.productDetailsById);
+  const cartQuote = useShopStore((state) => state.cartQuote);
+  const cartQuoteLoading = useShopStore((state) => state.cartQuoteLoading);
+  const cartQuoteError = useShopStore((state) => state.cartQuoteError);
+  const incrementQuantity = useShopStore((state) => state.incrementQuantity);
+  const decrementQuantity = useShopStore((state) => state.decrementQuantity);
+  const fetchCartQuote = useShopStore((state) => state.fetchCartQuote);
 
   useEffect(() => {
-    let active = true;
-
-    useCartStore.persist.rehydrate().then(() => {
-      if (active) useCartStore.setState({ isHydrated: true });
-    });
-
-    return () => {
-      active = false;
-    };
+    const syncHydration = () =>
+      setIsHydrated(useShopStore.persist.hasHydrated());
+    syncHydration();
+    const unsubscribe = useShopStore.persist.onFinishHydration(syncHydration);
+    return unsubscribe;
   }, []);
 
+  // Quote the persisted cart once after hydration. Deliberately do NOT
+  // depend on `cart`: all later cart edits are projected locally by Zustand.
   useEffect(() => {
-    if (!cartError) return;
-    toast({
-      title: "Cart update failed",
-      description: cartError,
-      variant: "destructive",
+    if (!isHydrated || initialQuoteStarted) return;
+    initialQuoteStarted = true;
+
+    fetchCartQuote().catch((error) => {
+      console.error("Initial cart quote failed:", error);
+      notifyError(
+        error,
+        "Couldn't load current cart prices. Retry from your cart.",
+      );
     });
-    clearCartError();
-  }, [cartError, clearCartError, toast]);
+  }, [isHydrated, fetchCartQuote]);
 
-  const visibleItems = isHydrated ? items : [];
-  const totalPrice = visibleItems.reduce((total, item) => {
-    return total + item.price * item.quantity;
-  }, 0);
-
-  const totalCartBadgeCount = visibleItems.reduce(
-    (acc, item) => acc + item.quantity,
-    0,
+  const quoteByKey = useMemo(
+    () =>
+      new Map(
+        cartQuote.map((item) => [
+          lineKey(item.product_id, item.product_variant_id),
+          item,
+        ]),
+      ),
+    [cartQuote],
+  );
+  const summariesById = useMemo(
+    () => new Map(productSummaries.map((product) => [product.id, product])),
+    [productSummaries],
   );
 
+  const visibleItems = useMemo(
+    () =>
+      cart.map((entry) => {
+        const quote = quoteByKey.get(lineKey(entry.productId, entry.variantId));
+        const fullProduct = productDetailsById[entry.productId];
+        const fullVariant = fullProduct?.product_variants?.find(
+          (variant) => variant.id === entry.variantId,
+        );
+        const product =
+          quote?.product ??
+          fullProduct ??
+          summariesById.get(entry.productId) ??
+          null;
+        const variant = quote?.variant ?? fullVariant ?? null;
+        const price = Number(variant?.price);
+        const hasPrice = Number.isFinite(price) && price >= 0;
+        const stock = Number(variant?.stock);
+        const limit = Number(variant?.max_purchasable_limit);
+        const maxQuantity =
+          Number.isSafeInteger(stock) && Number.isSafeInteger(limit)
+            ? Math.max(0, Math.min(stock, limit))
+            : 0;
+        const status = quote?.status ?? "UNAVAILABLE";
+        const available =
+          status === "AVAILABLE" && hasPrice && entry.quantity <= maxQuantity;
+
+        return {
+          ...entry,
+          product,
+          variant,
+          status,
+          available,
+          maxQuantity,
+          hasPrice,
+          lineTotal: hasPrice
+            ? Math.round(price * entry.quantity * 100) / 100
+            : null,
+          // Store increases require full details, not merely a displayable quote.
+          canIncrease:
+            available &&
+            Boolean(fullVariant) &&
+            fullProduct?.is_active !== false &&
+            fullVariant.is_active !== false &&
+            entry.quantity < maxQuantity,
+        };
+      }),
+    [cart, quoteByKey, productDetailsById, summariesById],
+  );
+
+  const badgeCount = cart.reduce((total, item) => total + item.quantity, 0);
+  const allPricesKnown = visibleItems.every((item) => item.hasPrice);
+  const totalPrice = visibleItems.reduce(
+    (total, item) => total + (item.lineTotal ?? 0),
+    0,
+  );
+  const canCheckout =
+    isHydrated &&
+    cart.length > 0 &&
+    !cartQuoteLoading &&
+    !cartQuoteError &&
+    allPricesKnown &&
+    visibleItems.every((item) => item.available);
+
+  function updateQuantity(action, productId, variantId) {
+    try {
+      action(productId, variantId);
+    } catch (error) {
+      notifyError(error);
+    }
+  }
+
+  function proceedToCheckout() {
+    if (canCheckout) {
+      setIsOpen(false);
+      router.push("/checkout");
+      return;
+    }
+
+    if (cartQuoteLoading) {
+      toast.add({ title: "Cart information is still loading.", type: "error" });
+    } else if (
+      cartQuoteError ||
+      !allPricesKnown ||
+      visibleItems.some((item) => !item.variant)
+    ) {
+      toast.add({
+        title:
+          "Some cart details are unavailable. Refresh your cart and try again.",
+        type: "error",
+      });
+    } else {
+      toast.add({
+        title: "Resolve unavailable items before checkout.",
+        type: "error",
+      });
+    }
+  }
+
   return (
-    <Sheet>
-      <div className="relative group flex items-center justify-center">
-        <SheetTrigger className="border border-[#7C5B5E]/10 hover:bg-slate-500/5 transition-colors p-2 rounded-lg">
-          <ShoppingCart className="size-5" strokeWidth={1.6} />
-          {isHydrated && visibleItems.length > 0 && (
-            <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#FF8370] text-[10px] font-bold text-white">
-              {totalCartBadgeCount}
-            </span>
-          )}
-        </SheetTrigger>
+    <Drawer open={isOpen} onOpenChange={setIsOpen} swipeDirection="right">
+      <DrawerTrigger className="relative inline-flex items-center justify-center p-3 text-[#3A2218] rounded-full hover:bg-[#FFDC82] hover:-rotate-3 hover:shadow-[0_0_15px_rgba(255,203,89,0.5)] cursor-pointer transition-all duration-300">
+        <ShoppingCart className="size-5" strokeWidth={2} />
+        {isHydrated && badgeCount > 0 && (
+          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#FFCB59] text-[12px] font-bold text-[#5D2B1C]">
+            {badgeCount > 99 ? "99+" : badgeCount}
+          </span>
+        )}
+      </DrawerTrigger>
 
-        {/* 3. Tooltip now sits safely inside the hovered group container */}
-        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 shadow-sm opacity-0 pointer-events-none transition-opacity duration-200 delay-0 group-hover:opacity-100 group-hover:delay-[400ms]">
-          Cart
-        </div>
-      </div>
+      <DrawerContent className={"font-fredoka text-[#5D2B1C] bg-[#fff]"}>
+        <DrawerHeader>
+          <DrawerTitle className="m-3 font-dynapuff text-3xl font-bold text-bakery-darker">
+            Cart
+          </DrawerTitle>
+        </DrawerHeader>
 
-      <SheetContent className="flex flex-col overflow-hidden border-l-[3px] border-[#7C5B5E] bg-[#FDFDFD] p-0">
-        <div className="flex h-full flex-col">
-          <SheetHeader className="shrink-0 px-6 pb-4 pt-8">
-            <SheetTitle className="text-2xl font-bold text-[#7C5B5E] md:text-3xl">
-              Cart
-            </SheetTitle>
-          </SheetHeader>
-
-          <div className="flex-1 overflow-y-auto overflow-x-hidden">
-            {!isHydrated || visibleItems.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center">
-                <p className="font-semibold text-[#7C5B5E]/60">
-                  Your cart is empty.
-                </p>
-              </div>
-            ) : (
-              <div className="flex flex-col px-6 pb-6">
-                {visibleItems.map((item) => (
+        <div className="flex-1 overflow-y-auto overflow-x-hidden font-fredoka">
+          {!isHydrated || cartQuoteLoading ? (
+            <div className="flex h-full items-center justify-center">
+              <Spinner className="size-6 text-bakery-darkest" />
+            </div>
+          ) : cart.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center">
+              <p className="font-medium text-base text-bakery-divider">
+                Your cart is empty.
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col px-2 sm:px-5 mt-4">
+              {visibleItems.map((item) => {
+                return (
                   <div
-                    key={`${item.id}-${item.size}`}
-                    className="flex items-center gap-4 border-b-2 border-[#DBE4EA]/50 py-5 first:pt-0 last:border-b-0 last:pb-0"
+                    key={lineKey(item.productId, item.variantId)}
+                    className="grid grid-cols-[auto_1fr] items-start gap-4 border-b border-[#c7c6c6]/50 py-3 first:pt-0 last:border-b-0 last:pb-0"
                   >
-                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 border-[#DBE4EA]/50 bg-[#DBE4EA]/30">
+                    <div className="relative h-18 sm:h-full aspect-square shrink-0 overflow-hidden">
                       <Image
-                        src={item.image}
-                        alt={item.name}
+                        src={`${process.env.NEXT_PUBLIC_R2_URL}/${item.product?.image_key}`}
+                        alt={item.product?.name}
                         fill
+                        sizes="1px"
                         className="object-cover"
                       />
                     </div>
 
-                    <div className="flex flex-1 flex-col overflow-hidden py-0.5">
-                      <div>
-                        <h4 className="font-display text-base sm:text-lg font-bold leading-tight text-[#7C5B5E] truncate">
-                          {item.name}
+                    <div className="flex flex-col gap-2 w-full min-w-0">
+                      <div className="flex-1 min-w-0 flex flex-col gap-1">
+                        <h4 className="text-lg font-dynapuff font-semibold leading-tight text-bakery-darker truncate w-full">
+                          {item.product?.name}
                         </h4>
-                        {/* Only renders for items with a size property (Cakes) */}
-                        {item.size && (
-                          <div className="mt-1 inline-block whitespace-nowrap rounded-full bg-[#F2E4E3] px-2.5 py-1 text-[10px] sm:text-[11px] font-bold text-[#7C5B5E]">
-                            {item.size}
-                          </div>
+
+                        {item.variant?.size && (
+                          <span className="w-fit rounded-full px-2.5 py-0.5 sm:text-sm text-xs font-medium transition-all duration-200 bg-[#FFE49E] text-bakery-darkest">
+                            {item.variant?.size}
+                          </span>
                         )}
                       </div>
 
-                      <div className="mt-3 flex items-center justify-between">
-                        <div className="flex shrink-0 items-center gap-3 rounded-xl border-2 border-[#DBE4EA] px-2 py-1">
+                      <div className="flex items-center justify-between">
+                        <div className="flex shrink-0 items-center justify-center gap-1">
                           <button
+                            type="button"
+                            aria-label={`Decrease ${item.product?.name ?? "item"} quantity`}
                             onClick={() =>
                               updateQuantity(
-                                item.id,
-                                item.size,
-                                item.type,
-                                "decrease",
+                                decrementQuantity,
+                                item.productId,
+                                item.variantId,
                               )
                             }
-                            className="text-[#7C5B5E] transition-colors hover:text-[#FF8370]"
+                            className="inline-flex items-center justify-center rounded-full p-2 text-bakery-darkest transition-colors duration-200 hover:bg-[#FCE8E1] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent select-none"
                           >
-                            <Minus size={16} />
+                            <Minus className="size-4" strokeWidth={1.5} />
                           </button>
-                          <span className="w-5 text-center text-sm font-bold text-[#7C5B5E]">
+                          <span className="w-4 text-center text-sm font-medium leading-tight">
                             {item.quantity}
                           </span>
                           <button
+                            type="button"
+                            aria-label={`Increase ${item.product?.name ?? "item"} quantity`}
+                            disabled={!item.canIncrease}
                             onClick={() =>
                               updateQuantity(
-                                item.id,
-                                item.size,
-                                item.type,
-                                "increase",
+                                incrementQuantity,
+                                item.productId,
+                                item.variantId,
                               )
                             }
-                            className="text-[#7C5B5E] transition-colors hover:text-[#FF8370]"
+                            className="inline-flex items-center justify-center rounded-full p-2 text-bakery-darkest transition-colors duration-200 hover:bg-[#DCEBF3] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent select-none"
                           >
-                            <Plus size={16} />
+                            <Plus className="size-4" strokeWidth={1.5} />
                           </button>
                         </div>
 
-                        <p className="font-bold text-[#FF8370] text-sm sm:text-base">
-                          Rs. {(item.price * item.quantity).toFixed(2)}
+                        <p className="shrink-0 font-semibold font-mediuma text-base sm:text-base">
+                          {item.lineTotal === null
+                            ? "Price unavailable"
+                            : `Rs. ${item.lineTotal.toFixed(2)}`}
                         </p>
                       </div>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {isHydrated && visibleItems.length > 0 && (
-            <div className="shrink-0 bg-[#FDFDFD] pb-6">
-              <div className="mx-6 border-t-2 border-[#DBE4EA]/50 pt-6">
-                <div className="mb-6 flex items-center justify-between text-2xl font-bold text-[#7C5B5E]">
-                  <span>Total</span>
-                  <span className="text-[#FF8370]">
-                    Rs. {totalPrice.toFixed(2)}
-                  </span>
-                </div>
-                <Button
-                  className="flex-1 w-full cursor-pointer rounded-full bg-[#FF7E6B] px-6 py-6 text-lg font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#FF7E6B]"
-                  size="lg"
-                  onClick={() => router.push("/checkout")}
-                >
-                  Checkout
-                </Button>
-              </div>
+                );
+              })}
             </div>
           )}
         </div>
-      </SheetContent>
-    </Sheet>
+
+        {isHydrated && cart.length > 0 && (
+          <DrawerFooter>
+            <div className="w-full pt-4 flex flex-col gap-5">
+              <div className="flex items-center justify-between font-dynapuff font-semibold text-2xl">
+                <span>Total</span>
+                <span>
+                  {allPricesKnown
+                    ? `Rs. ${totalPrice.toFixed(2)}`
+                    : "Unavailable"}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={proceedToCheckout}
+                className="flex-1 cursor-pointer rounded-xl bg-[#3E2723] px-6 py-3 text-sm md:text-base font-semibold text-white transition-all duration-300 hover:-rotate-1 hover:shadow-[0_0_15px_rgba(180,80,20,0.6)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:rotate-0 disabled:hover:shadow-none"
+              >
+                Checkout
+              </button>
+            </div>
+          </DrawerFooter>
+        )}
+      </DrawerContent>
+    </Drawer>
   );
 }
