@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
 
   "name": "koalas-bakery-frontend",
-  "main": ".open-next/worker.js",
+  "main": "./custom-worker.ts",
 
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -12,10 +12,25 @@
     "binding": "ASSETS",
   },
 
+  "vars": {
+    "NEXT_PRIVATE_DEBUG_CACHE": "1",
+  },
+
+  "routes": [
+    {
+      "pattern": "koalasbakery.com",
+      "custom_domain": true,
+    },
+  ],
+
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
       "service": "koalas-bakery-frontend",
+    },
+    {
+      "binding": "BACKEND",
+      "service": "koalas-bakery-backend",
     },
   ],
 
@@ -29,6 +44,10 @@
   "durable_objects": {
     "bindings": [
       {
+        "name": "NEXT_CACHE_DO_QUEUE",
+        "class_name": "DOQueueHandler",
+      },
+      {
         "name": "NEXT_TAG_CACHE_DO_SHARDED",
         "class_name": "DOShardedTagCache",
       },
@@ -38,7 +57,13 @@
   "migrations": [
     {
       "tag": "v1",
-      "new_sqlite_classes": ["DOShardedTagCache"],
+      "new_sqlite_classes": ["DOQueueHandler", "DOShardedTagCache"],
     },
   ],
+
+  "observability": {
+    "enabled": true,
+  },
+
+  "upload_source_maps": true,
 }

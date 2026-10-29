@@ -3,7 +3,6 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { ordersApi } from "@/helpers/api";
 import { toast } from "@/components/ui/toast";
 import { Spinner } from "@/components/ui/spinner";
@@ -25,7 +24,6 @@ const STATUS_COLORS = {
 };
 
 export default function Track() {
-  const searchParams = useSearchParams();
 
   const [order, setOrder] = useState(null);
   const [form, setForm] = useState({
@@ -75,16 +73,6 @@ export default function Track() {
       setLoading(false);
     }
   }, []);
-
-  useEffect(() => {
-    const orderId = searchParams.get("order_id");
-    const phone = searchParams.get("phone");
-    const email = searchParams.get("email");
-
-    if (orderId && phone && email) {
-      queueMicrotask(() => findOrder(orderId, phone, email));
-    }
-  }, [findOrder, searchParams]);
 
   const receiptItems = order?.order_items ?? [];
 

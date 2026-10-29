@@ -23,7 +23,7 @@ const promisesData = [
 
 export default function Features() {
   return (
-    <section className="w-full bg-[#F8D5DD] py-12 px-6 md:px-12 text-[#3E2723] font-fredoka">
+    <section className="w-full bg-[#F7C7C9] py-12 px-6 md:px-12 text-[#3E2723] font-fredoka">
       <div className="mx-auto max-w-5xl flex flex-col items-center mt-5 mda:mt-16">
         {/* Pill Badge */}
         <p className="inline-flex items-center rounded-full bg-white px-4 py-1.5 font-fredoka text-xs lg:text-sm tracking-[0.8px] font-bold text-[#3E2723]">

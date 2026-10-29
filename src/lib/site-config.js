@@ -1,5 +1,4 @@
-const configuredSiteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://koalasbakery.com";
+const configuredSiteUrl = "https://koalasbakery.com";
 
 export const SITE_URL = new URL(configuredSiteUrl).origin;
 

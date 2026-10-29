@@ -1,16 +1,40 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { productsApi } from "@/helpers/api";
+import { getProductViaServiceBinding } from "@/helpers/server-products";
 import ProductPurchaseControls from "@/components/home/ProductPurchaseControls";
 import { getProductSeo, getProductJsonLd } from "@/lib/product-seo";
 import { SITE_NAME } from "@/lib/site-config";
 
+export const dynamic = "force-dynamic";
+
+// const getProduct = cache(async (slug) => {
+//   try {
+//     return await productsApi.single(slug, { cache: "no-store" });
+//   } catch (error) {
+//     if (error.status === 404) return null;
+//     throw error;
+//   }
+// });
+
 const getProduct = cache(async (slug) => {
   try {
-    return await productsApi.single(slug, { cache: "no-store" });
+    // return await productsApi.single(slug, {
+    //   cache: "no-store",
+    // });
+    return await getProductViaServiceBinding(slug);
   } catch (error) {
-    if (error.status === 404) return null;
+    if (error?.status === 404) return null;
+
+    console.error("[ProductPage] Product fetch failed", {
+      slug,
+      name: error?.name,
+      message: error?.message,
+      status: error?.status,
+      code: error?.code,
+      stack: error?.stack,
+    });
+
     throw error;
   }
 });
@@ -76,7 +100,7 @@ export default async function ProductPage({ params }) {
         }}
       />
       <main
-        className="relative px-4 py-30 pb-[30vw] sm:pb-[20vw] md:pb-[10vw]"
+        className="relative px-4 py-30 pb-[30vw] sm:pb-[20vw] lg:pb-[10vw]"
         style={{ backgroundColor: product.accent_color }}
       >
         <div className="mx-auto max-w-6xl flex flex-col md:flex-row md:items-center md:justify-center md:gap-20">
@@ -85,6 +109,7 @@ export default async function ProductPage({ params }) {
               src={`${process.env.NEXT_PUBLIC_R2_URL}/${product.image_key}`}
               alt={product.name}
               fill
+              eager
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="object-contain"
             />

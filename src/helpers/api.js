@@ -56,6 +56,14 @@ async function request(path, options = {}, authenticated = false) {
   }
 
   if (!response.ok) {
+    console.error("[API HTTP ERROR]", {
+      url: response.url,
+      status: response.status,
+      contentType: response.headers.get("content-type"),
+      server: response.headers.get("server"),
+      cfRay: response.headers.get("cf-ray"),
+    });
+
     throw new ApiError(
       data?.error || "Something went wrong. Please try again.",
       response.status,

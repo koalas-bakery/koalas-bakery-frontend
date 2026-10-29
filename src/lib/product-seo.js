@@ -1,7 +1,6 @@
 import { SITE_NAME, absoluteUrl } from "@/lib/site-config";
 
-const IMAGE_ORIGIN =
-  process.env.NEXT_PUBLIC_R2_URL || "https://assets.koalasbakery.com";
+const IMAGE_ORIGIN = "https://assets.koalasbakery.com";
 
 const BAKERY_ID = `${absoluteUrl("/")}#bakery`;
 

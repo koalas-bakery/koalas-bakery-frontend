@@ -50,7 +50,7 @@ export default function Home() {
         <div className="w-full flex flex-col items-center justify-center my-20">
           <div className="relative grid place-items-center text-[#3E2723] font-fredoka font-medium">
             <div className="col-start-1 row-start-1 z-10 flex flex-col items-center justify-center gap-6 text-center">
-              <div className="space-y-3 text-lg text-whitea">
+              <div className="space-y-3 text-sm md:text-lg text-whitea">
                 <p>Mon – Sat: 8:00 AM – 8:00 PM</p>
                 <p>Sun: 9:00 AM – 6:00 PM</p>
               </div>

@@ -206,7 +206,7 @@ export default function Cart() {
 
       <DrawerContent className={"font-fredoka text-[#5D2B1C] bg-[#fff]"}>
         <DrawerHeader>
-          <DrawerTitle className="m-3 font-dynapuff text-3xl font-bold text-bakery-darker">
+          <DrawerTitle className="my-3 sm:m-3 font-dynapuff text-3xl font-bold text-bakery-darker">
             Cart
           </DrawerTitle>
         </DrawerHeader>
@@ -223,7 +223,7 @@ export default function Cart() {
               </p>
             </div>
           ) : (
-            <div className="flex flex-col px-2 sm:px-5 mt-4">
+            <div className="flex flex-col pl-3 pr-5 sm:px-5 mt-4">
               {visibleItems.map((item) => {
                 return (
                   <div
@@ -242,7 +242,7 @@ export default function Cart() {
 
                     <div className="flex flex-col gap-2 w-full min-w-0">
                       <div className="flex-1 min-w-0 flex flex-col gap-1">
-                        <h4 className="text-lg font-dynapuff font-semibold leading-tight text-bakery-darker truncate w-full">
+                        <h4 className="text-base sm:text-lg font-dynapuff font-semibold leading-tight text-bakery-darker truncate w-full">
                           {item.product?.name}
                         </h4>
 
